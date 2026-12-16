@@ -1,680 +1,1192 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<html lang="en">
 
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <!-- This site is hosted on Netlify. Anyone can build and deploy a site
      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=aeb9fbec-176c-466a-a5ec-f020359801d2
      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AlumniConnect — Prototype</title>
-<style>
-  :root {
-    --bg:#0f1117; --surface:#1a1d29; --surface2:#151823; --border:#2a2f3f;
-    --text:#e4e6eb; --muted:#8b92a8; --accent:#7c5cff; --accent-hover:#6a4ae0;
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
-         background:var(--bg); color:var(--text); }
-  .hidden { display:none !important; }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlumniConnect — Prototype</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d29;
+      --surface2: #151823;
+      --border: #2a2f3f;
+      --text: #e4e6eb;
+      --muted: #8b92a8;
+      --accent: #7c5cff;
+      --accent-hover: #6a4ae0;
+    }
 
-  header { display:flex; justify-content:space-between; align-items:center;
-           padding:14px 24px; border-bottom:1px solid var(--border);
-           background:var(--surface2); position:sticky; top:0; z-index:10;
-           gap:14px; flex-wrap:wrap; }
-  .logo { font-weight:700; font-size:18px; }
-  .logo span { color:var(--accent); }
-  .header-right { display:flex; align-items:center; gap:14px;
-                  font-size:13px; color:var(--muted); flex-wrap:wrap; }
-  #studentSwitch, #mentorSwitch { display:flex; align-items:center; gap:8px; }
+    * {
+      box-sizing: border-box;
+    }
 
-  select, textarea, input {
-    background:var(--surface); color:var(--text); border:1px solid var(--border);
-    border-radius:8px; padding:8px 10px; font-family:inherit; font-size:13px; outline:none; }
-  select:focus, textarea:focus, input:focus { border-color:var(--accent); }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
 
-  main { max-width:1080px; margin:0 auto; padding:24px; }
-  h2 { font-size:12px; text-transform:uppercase; letter-spacing:1px;
-       color:var(--muted); margin:30px 0 12px; }
-  h2:first-child { margin-top:0; }
-  .count { font-size:11px; background:#232838; color:#9aa3b8;
-           padding:1px 8px; border-radius:999px; margin-left:6px;
-           text-transform:none; letter-spacing:0; }
-  .subtitle { font-size:12px; color:#8b7bd8; margin:-6px 0 12px; }
+    .hidden {
+      display: none !important;
+    }
 
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
-  .card { background:var(--surface); border:1px solid var(--border);
-          border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 4px; font-size:15px; }
-  .card p { margin:0 0 10px; font-size:13px; color:var(--muted); line-height:1.45; }
-  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-  .card.row { display:flex; justify-content:space-between; align-items:center;
-              gap:12px; margin-bottom:12px; flex-wrap:wrap; }
-  .card.row p { margin:0; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
 
-  .card.row.fresh { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
-  .tag-new { background:var(--accent); color:#fff; font-size:10px; font-weight:700;
-             padding:2px 8px; border-radius:999px; letter-spacing:.5px; }
-  .tag-you { background:#232838; color:#b9a6ff; font-size:10px;
-             padding:2px 8px; border-radius:999px; font-weight:600; }
+    .logo {
+      font-weight: 700;
+      font-size: 18px;
+    }
 
-  .mentor-top { display:flex; justify-content:space-between; align-items:flex-start;
-                margin-bottom:10px; }
-  .avatar { width:38px; height:38px; border-radius:50%; background:var(--accent);
-            display:flex; align-items:center; justify-content:center;
-            font-size:13px; font-weight:700; color:#fff; }
-  .star { background:none; border:none; font-size:18px; color:#4a5165;
-          cursor:pointer; line-height:1; }
-  .star.on { color:#f0b429; }
+    .logo span {
+      color: var(--accent);
+    }
 
-  .badges { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
-  .badge { font-size:11px; padding:2px 8px; border-radius:999px;
-           background:#232838; color:#9aa3b8; }
-  .badge.lock { background:#2b2340; color:#b9a6ff; }
-  .badge.aud  { background:#2b2340; color:#b9a6ff; }
-  .chip { font-size:11px; padding:3px 9px; border-radius:6px;
-          background:#1f2433; color:#a9b1c6; }
-  .msg-hint { color:#b9a6ff; font-size:12px; margin-top:4px; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
 
-  .btn { background:var(--accent); color:#fff; border:none; border-radius:8px;
-         padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;
-         font-family:inherit; }
-  .btn:hover { background:var(--accent-hover); }
-  .btn:disabled { background:#2a2f3f; color:#6b7385; cursor:not-allowed; }
-  .btn.ghost { background:transparent; border:1px solid var(--border); color:#c3c8d6; }
-  .btn.ghost:hover { border-color:#3d4459; background:#1e2230; }
-  .btn.small { padding:6px 12px; font-size:12px; }
-  .actions { display:flex; gap:8px; flex-shrink:0; flex-wrap:wrap; align-items:center; }
+    #studentSwitch,
+    #mentorSwitch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-  .status { font-size:11px; font-weight:600; padding:3px 10px;
-            border-radius:999px; text-transform:capitalize; }
-  .status.pending  { background:#3a2f1a; color:#f0b429; }
-  .status.awaiting_review { background:#262b3d; color:#a3b0cc; }
-  .status.accepted { background:#173328; color:#4ade80; }
-  .status.declined, .status.not_shared { background:#3a1f26; color:#ff7a8a; }
+    select,
+    textarea,
+    input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
 
-  .muted { color:var(--muted); font-size:13px; }
+    select:focus,
+    textarea:focus,
+    input:focus {
+      border-color: var(--accent);
+    }
 
-  .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
-  .toolbar input { flex:1; min-width:190px; }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px;
+    }
 
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-  .stat { background:var(--surface); border:1px solid var(--border);
-          border-radius:12px; padding:18px; }
-  .stat .num { font-size:28px; font-weight:700; margin-bottom:2px; }
+    h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin: 30px 0 12px;
+    }
 
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.65);
-           display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; }
-  .modal-box { background:var(--surface); border:1px solid var(--border);
-               border-radius:14px; padding:22px; width:min(500px,100%);
-               max-height:88vh; overflow-y:auto; }
-  .modal-box h3 { margin:0 0 4px; font-size:16px; }
-  .modal-box textarea { width:100%; resize:vertical; margin:14px 0 8px; }
-  .modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:14px; }
-  .hint { font-size:11px; color:#8b7bd8; margin:0; }
-  .divider { height:1px; background:var(--border); margin:16px 0; }
-  .label { font-size:11px; text-transform:uppercase; letter-spacing:.8px;
-           color:var(--muted); margin-bottom:8px; }
-  .lock-box { background:#17192a; border:1px dashed #3a3450; border-radius:10px;
-              padding:14px; text-align:center; font-size:12px; color:#9a92c4; }
-  .contact { display:flex; flex-direction:column; gap:6px; font-size:13px; }
-  .slot-list { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .slot { background:#1f2433; border:1px solid var(--border); color:var(--text);
-          padding:10px; border-radius:8px; font-size:13px; cursor:pointer;
-          font-family:inherit; }
-  .slot:hover:not(:disabled) { border-color:var(--accent); color:#fff; }
-  .slot:disabled { opacity:.4; cursor:not-allowed; }
-  .bio { font-size:13px; color:#c3c8d6; line-height:1.5; margin:10px 0 14px; }
+    h2:first-child {
+      margin-top: 0;
+    }
 
-  .chat-thread { max-height:320px; overflow-y:auto; margin:16px 0;
-                 padding:14px; background:#131620; border-radius:10px;
-                 border:1px solid var(--border); }
-  .bubble-row { margin-bottom:14px; }
-  .bubble-row.me { text-align:right; }
-  .bubble { display:inline-block; max-width:82%; padding:10px 14px;
-            border-radius:12px; text-align:left; font-size:13px;
-            line-height:1.45; word-wrap:break-word; }
-  .bubble-row.me .bubble { background:var(--accent); color:#fff; }
-  .bubble-row.them .bubble { background:#232838; color:var(--text); }
-  .bubble-meta { font-size:10px; color:var(--muted); margin-top:4px; }
+    .count {
+      font-size: 11px;
+      background: #232838;
+      color: #9aa3b8;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
 
-  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
-           background:#173328; color:#4ade80; padding:10px 18px; border-radius:8px;
-           border:1px solid #2b5540; font-size:13px; font-weight:500;
-           z-index:100; box-shadow:0 8px 24px rgba(0,0,0,.4);
-           animation:fadein .2s ease-out; }
-  @keyframes fadein { from { opacity:0; transform:translate(-50%,10px); } }
+    .subtitle {
+      font-size: 12px;
+      color: #8b7bd8;
+      margin: -6px 0 12px;
+    }
 
-  @media (max-width:600px) { .stats { grid-template-columns:1fr; } main { padding:16px; } }
-</style>
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card.row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card.row p {
+      margin: 0;
+    }
+
+    .card.row.fresh {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .tag-new {
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: .5px;
+    }
+
+    .tag-you {
+      background: #232838;
+      color: #b9a6ff;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .mentor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .star {
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: #4a5165;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .star.on {
+      color: #f0b429;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #232838;
+      color: #9aa3b8;
+    }
+
+    .badge.lock {
+      background: #2b2340;
+      color: #b9a6ff;
+    }
+
+    .badge.aud {
+      background: #2b2340;
+      color: #b9a6ff;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #1f2433;
+      color: #a9b1c6;
+    }
+
+    .msg-hint {
+      color: #b9a6ff;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      background: #2a2f3f;
+      color: #6b7385;
+      cursor: not-allowed;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #c3c8d6;
+    }
+
+    .btn.ghost:hover {
+      border-color: #3d4459;
+      background: #1e2230;
+    }
+
+    .btn.small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+
+    .status.pending {
+      background: #3a2f1a;
+      color: #f0b429;
+    }
+
+    .status.awaiting_review {
+      background: #262b3d;
+      color: #a3b0cc;
+    }
+
+    .status.accepted {
+      background: #173328;
+      color: #4ade80;
+    }
+
+    .status.declined,
+    .status.not_shared {
+      background: #3a1f26;
+      color: #ff7a8a;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat .num {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      width: min(500px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      resize: vertical;
+      margin: 14px 0 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #8b7bd8;
+      margin: 0;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .lock-box {
+      background: #17192a;
+      border: 1px dashed #3a3450;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #9a92c4;
+    }
+
+    .contact {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .slot-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .slot {
+      background: #1f2433;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .slot:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .slot:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .bio {
+      font-size: 13px;
+      color: #c3c8d6;
+      line-height: 1.5;
+      margin: 10px 0 14px;
+    }
+
+    .chat-thread {
+      max-height: 320px;
+      overflow-y: auto;
+      margin: 16px 0;
+      padding: 14px;
+      background: #131620;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .bubble-row {
+      margin-bottom: 14px;
+    }
+
+    .bubble-row.me {
+      text-align: right;
+    }
+
+    .bubble {
+      display: inline-block;
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+
+    .bubble-row.me .bubble {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .bubble-row.them .bubble {
+      background: #232838;
+      color: var(--text);
+    }
+
+    .bubble-meta {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #173328;
+      color: #4ade80;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid #2b5540;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+      animation: fadein .2s ease-out;
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 10px);
+      }
+    }
+
+    @media (max-width:600px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      main {
+        padding: 16px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<header>
-  <div class="logo">Alumni<span>Connect</span></div>
-  <div class="header-right">
-    <div id="studentSwitch" class="">
-      <label>As:</label>
-      <select id="studentSelect" onchange="switchStudent(this.value)"><option value="Rahul Sharma" selected="">Rahul Sharma</option><option value="Ananya Gupta">Ananya Gupta</option><option value="Vikram Singh">Vikram Singh</option><option value="Meera Patel">Meera Patel</option><option value="Rohan Das">Rohan Das</option></select>
-    </div>
-    <div id="mentorSwitch" class="hidden">
-      <label>As:</label>
-      <select id="mentorSelect" onchange="switchMentor(Number(this.value))"><option value="1" selected="">Priya Nair — Google</option><option value="2">Arjun Mehta — Microsoft</option><option value="3">Sneha Rao — Deloitte</option><option value="4">Karthik Iyer — Amazon</option></select>
-    </div>
-    <label>View as</label>
-    <select id="roleSelect" onchange="switchRole(this.value)">
-      <option value="student">Student</option>
-      <option value="alumni">Alumni (Mentor)</option>
-      <option value="admin">Admin</option>
-    </select>
-  </div>
-</header>
-
-<main>
-  <div class="card" style="margin-bottom:20px">
-    <h3 style="margin:0 0 6px">How to try this demo <span class="badge">Simulated</span></h3>
-    <p style="margin:0 0 8px">All content is simulated. Nothing is sent to real people. Refreshing the page resets the demo. Use the "View as" and "As" dropdowns at the top right.</p>
-    <ol class="muted" style="margin:0;padding-left:18px;line-height:1.7">
-      <li><b>Digest:</b> in Alumni (Mentor) as Priya Nair, read the Monthly Digest, tap "I can help" and send a short answer. In Admin, approve it under "Digest Replies to Review".</li>
-      <li><b>Help request:</b> in Student as Rahul Sharma, click Request on a mentor, fill in the form and send it. It shows "Awaiting review". In Admin, approve it under "Requests to review". The mentor then sees it.</li>
-      <li><b>Resources:</b> in Student, scroll to "Trusted resources" and search. In Alumni, use "Suggest a Resource or Answer". In Admin, approve it under "Resources to review".</li>
-      <li><b>Follow-up:</b> in Alumni, on an accepted request, click "Record follow-up". In Admin, see the outcome under "Follow-up outcomes".</li>
-    </ol>
-  </div>
-  <!-- ================= STUDENT ================= -->
-  <section id="view-student">
-    <div class="toolbar">
-      <input id="searchInput" type="text" placeholder="Search name, company, role…" oninput="renderStudent()">
-      <select id="filterDomain" onchange="renderStudent()"><option value="">All domains</option><option value="Software">Software</option><option value="Product">Product</option><option value="Data">Data</option></select>
-      <select id="filterBatch" onchange="renderStudent()"><option value="">All batches</option><option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option></select>
-      <select id="filterLocation" onchange="renderStudent()"><option value="">All locations</option><option value="Bangalore">Bangalore</option><option value="Hyderabad">Hyderabad</option><option value="Pune">Pune</option><option value="Chennai">Chennai</option></select>
-      <button class="btn ghost small" onclick="resetFilters()">Reset</button>
-    </div>
-
-    <h2>Find a Mentor <span class="count" id="mentorCount">4</span></h2>
-    <div class="grid" id="alumniGrid">
-      <div class="card">
-        <div class="mentor-top">
-          <div class="avatar">AM</div>
-          <button class="star on" title="Save mentor" onclick="toggleBookmark(2)">★</button>
-        </div>
-        <h3>Arjun Mehta</h3>
-        <p>Product Manager @ Microsoft</p>
-        <div class="badges">
-          <span class="badge">Product</span>
-          <span class="badge">Batch 2016</span>
-          <span class="badge">Hyderabad</span>
-          <span class="badge lock">🔒 Contact on approval</span>
-        </div>
-        <div class="actions">
-          <button class="btn small ghost" onclick="openProfile(2)">Profile</button>
-          <button class="btn small" onclick="openRequestModal(2)">
-            Request
-          </button>
-        </div>
+  <header>
+    <div class="logo">Alumni<span>Connect</span></div>
+    <div class="header-right">
+      <div id="studentSwitch" class="">
+        <label>As:</label>
+        <select id="studentSelect" onchange="switchStudent(this.value)">
+          <option value="Rahul Sharma" selected="">Rahul Sharma</option>
+          <option value="Ananya Gupta">Ananya Gupta</option>
+          <option value="Vikram Singh">Vikram Singh</option>
+          <option value="Meera Patel">Meera Patel</option>
+          <option value="Rohan Das">Rohan Das</option>
+        </select>
       </div>
-      <div class="card">
-        <div class="mentor-top">
-          <div class="avatar">PN</div>
-          <button class="star " title="Save mentor" onclick="toggleBookmark(1)">☆</button>
-        </div>
-        <h3>Priya Nair</h3>
-        <p>Software Engineer @ Google</p>
-        <div class="badges">
-          <span class="badge">Software</span>
-          <span class="badge">Batch 2018</span>
-          <span class="badge">Bangalore</span>
-          <span class="badge lock">🔒 Contact on approval</span>
-        </div>
-        <div class="actions">
-          <button class="btn small ghost" onclick="openProfile(1)">Profile</button>
-          <button class="btn small" disabled="" onclick="openRequestModal(1)">
-            Requested
-          </button>
-        </div>
+      <div id="mentorSwitch" class="hidden">
+        <label>As:</label>
+        <select id="mentorSelect" onchange="switchMentor(Number(this.value))">
+          <option value="1" selected="">Priya Nair — Google</option>
+          <option value="2">Arjun Mehta — Microsoft</option>
+          <option value="3">Sneha Rao — Deloitte</option>
+          <option value="4">Karthik Iyer — Amazon</option>
+        </select>
       </div>
-      <div class="card">
-        <div class="mentor-top">
-          <div class="avatar">SR</div>
-          <button class="star " title="Save mentor" onclick="toggleBookmark(3)">☆</button>
-        </div>
-        <h3>Sneha Rao</h3>
-        <p>Data Analyst @ Deloitte</p>
-        <div class="badges">
-          <span class="badge">Data</span>
-          <span class="badge">Batch 2019</span>
-          <span class="badge">Pune</span>
-          <span class="badge lock">🔒 Contact on approval</span>
-        </div>
-        <div class="actions">
-          <button class="btn small ghost" onclick="openProfile(3)">Profile</button>
-          <button class="btn small" onclick="openRequestModal(3)">
-            Request
-          </button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="mentor-top">
-          <div class="avatar">KI</div>
-          <button class="star " title="Save mentor" onclick="toggleBookmark(4)">☆</button>
-        </div>
-        <h3>Karthik Iyer</h3>
-        <p>SDE II @ Amazon</p>
-        <div class="badges">
-          <span class="badge">Software</span>
-          <span class="badge">Batch 2017</span>
-          <span class="badge">Chennai</span>
-          <span class="badge lock">🔒 Contact on approval</span>
-        </div>
-        <div class="actions">
-          <button class="btn small ghost" onclick="openProfile(4)">Profile</button>
-          <button class="btn small" onclick="openRequestModal(4)">
-            Request
-          </button>
-        </div>
-      </div></div>
+      <label>View as</label>
+      <select id="roleSelect" onchange="switchRole(this.value)">
+        <option value="student">Student</option>
+        <option value="alumni">Alumni (Mentor)</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+  </header>
 
-    <h2>My Requests</h2>
-    <div id="myRequests">
-      <div class="card row">
-        <div style="flex:1;min-width:200px">
+  <main>
+    <div class="card" style="margin-bottom:20px">
+      <h3 style="margin:0 0 6px">How to try this demo <span class="badge">Simulated</span></h3>
+      <p style="margin:0 0 8px">All content is simulated. Nothing is sent to real people. Refreshing the page resets the
+        demo. Use the "View as" and "As" dropdowns at the top right.</p>
+      <ol class="muted" style="margin:0;padding-left:18px;line-height:1.7">
+        <li><b>Digest:</b> in Alumni (Mentor) as Priya Nair, read the Monthly Digest, tap "I can help" and send a short
+          answer. In Admin, approve it under "Digest Replies to Review".</li>
+        <li><b>Help request:</b> in Student as Rahul Sharma, click Request on a mentor, fill in the form and send it. It
+          shows "Awaiting review". In Admin, approve it under "Requests to review". The mentor then sees it.</li>
+        <li><b>Resources:</b> in Student, scroll to "Trusted resources" and search. In Alumni, use "Suggest a Resource
+          or Answer". In Admin, approve it under "Resources to review".</li>
+        <li><b>Follow-up:</b> in Alumni, on an accepted request, click "Record follow-up". In Admin, see the outcome
+          under "Follow-up outcomes".</li>
+      </ol>
+    </div>
+    <!-- ================= STUDENT ================= -->
+    <section id="view-student">
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Search name, company, role…" oninput="renderStudent()">
+        <select id="filterDomain" onchange="renderStudent()">
+          <option value="">All domains</option>
+          <option value="Software">Software</option>
+          <option value="Product">Product</option>
+          <option value="Data">Data</option>
+        </select>
+        <select id="filterBatch" onchange="renderStudent()">
+          <option value="">All batches</option>
+          <option value="2016">2016</option>
+          <option value="2017">2017</option>
+          <option value="2018">2018</option>
+          <option value="2019">2019</option>
+        </select>
+        <select id="filterLocation" onchange="renderStudent()">
+          <option value="">All locations</option>
+          <option value="Bangalore">Bangalore</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Pune">Pune</option>
+          <option value="Chennai">Chennai</option>
+        </select>
+        <button class="btn ghost small" onclick="resetFilters()">Reset</button>
+      </div>
+
+      <h2>Find a Mentor <span class="count" id="mentorCount">4</span></h2>
+      <div class="grid" id="alumniGrid">
+        <div class="card">
+          <div class="mentor-top">
+            <div class="avatar">AM</div>
+            <button class="star on" title="Save mentor" onclick="toggleBookmark(2)">★</button>
+          </div>
+          <h3>Arjun Mehta</h3>
+          <p>Product Manager @ Microsoft</p>
+          <div class="badges">
+            <span class="badge">Product</span>
+            <span class="badge">Batch 2016</span>
+            <span class="badge">Hyderabad</span>
+            <span class="badge lock">🔒 Contact on approval</span>
+          </div>
+          <div class="actions">
+            <button class="btn small ghost" onclick="openProfile(2)">Profile</button>
+            <button class="btn small" onclick="openRequestModal(2)">
+              Request
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="mentor-top">
+            <div class="avatar">PN</div>
+            <button class="star " title="Save mentor" onclick="toggleBookmark(1)">☆</button>
+          </div>
           <h3>Priya Nair</h3>
-          <p>Hi! Looking for guidance on backend interview prep.</p>
-          
+          <p>Software Engineer @ Google</p>
+          <div class="badges">
+            <span class="badge">Software</span>
+            <span class="badge">Batch 2018</span>
+            <span class="badge">Bangalore</span>
+            <span class="badge lock">🔒 Contact on approval</span>
+          </div>
+          <div class="actions">
+            <button class="btn small ghost" onclick="openProfile(1)">Profile</button>
+            <button class="btn small" disabled="" onclick="openRequestModal(1)">
+              Requested
+            </button>
+          </div>
         </div>
-        <div class="actions">
-          <button class="btn small ghost" onclick="openChat(1, 'student')">View Chat</button>
-          <button class="btn small ghost" onclick="cancelRequest(1)">Cancel</button>
-          
-          <span class="status pending">pending</span>
+        <div class="card">
+          <div class="mentor-top">
+            <div class="avatar">SR</div>
+            <button class="star " title="Save mentor" onclick="toggleBookmark(3)">☆</button>
+          </div>
+          <h3>Sneha Rao</h3>
+          <p>Data Analyst @ Deloitte</p>
+          <div class="badges">
+            <span class="badge">Data</span>
+            <span class="badge">Batch 2019</span>
+            <span class="badge">Pune</span>
+            <span class="badge lock">🔒 Contact on approval</span>
+          </div>
+          <div class="actions">
+            <button class="btn small ghost" onclick="openProfile(3)">Profile</button>
+            <button class="btn small" onclick="openRequestModal(3)">
+              Request
+            </button>
+          </div>
         </div>
-      </div></div>
-
-    <h2>My Sessions</h2>
-    <div id="mySessions"><p class="muted">No sessions booked yet.</p></div>
-
-    <h2>Announcements &amp; Jobs for You <span class="count" id="feedCountStudent">3</span></h2>
-    <p class="subtitle" id="studentFeedSubtitle">Showing only posts meant for Rahul Sharma — Software, Batch 2024. Posts targeted at other students aren't shown here.</p>
-    <div id="feedStudent">
-      <div class="card row fresh">
-        <div style="flex:1;min-width:200px">
-          <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            💼 Backend Internship at Google
-            <span class="tag-new">NEW</span>
-            
-          </h3>
-          <p>Summer 2025 backend interns. Strong Java &amp; system design.</p>
-        </div>
-        <div style="text-align:right">
-          <span class="badge">Job</span>
-          <div class="muted" style="margin-top:6px">by Priya Nair</div>
-          <div class="badge aud" style="margin-top:6px">🎓 Software students</div>
+        <div class="card">
+          <div class="mentor-top">
+            <div class="avatar">KI</div>
+            <button class="star " title="Save mentor" onclick="toggleBookmark(4)">☆</button>
+          </div>
+          <h3>Karthik Iyer</h3>
+          <p>SDE II @ Amazon</p>
+          <div class="badges">
+            <span class="badge">Software</span>
+            <span class="badge">Batch 2017</span>
+            <span class="badge">Chennai</span>
+            <span class="badge lock">🔒 Contact on approval</span>
+          </div>
+          <div class="actions">
+            <button class="btn small ghost" onclick="openProfile(4)">Profile</button>
+            <button class="btn small" onclick="openRequestModal(4)">
+              Request
+            </button>
+          </div>
         </div>
       </div>
-      <div class="card row ">
-        <div style="flex:1;min-width:200px">
-          <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            📢 Mock Interview Drive — Dec 12
-            
-            
-          </h3>
-          <p>Sign up at the placement cell. Alumni volunteers needed as interviewers.</p>
-        </div>
-        <div style="text-align:right">
-          <span class="badge">Notice</span>
-          <div class="muted" style="margin-top:6px">by Admin</div>
-          <div class="badge aud" style="margin-top:6px">🌐 Everyone</div>
+
+      <h2>My Requests</h2>
+      <div id="myRequests">
+        <div class="card row">
+          <div style="flex:1;min-width:200px">
+            <h3>Priya Nair</h3>
+            <p>Hi! Looking for guidance on backend interview prep.</p>
+
+          </div>
+          <div class="actions">
+            <button class="btn small ghost" onclick="openChat(1, 'student')">View Chat</button>
+            <button class="btn small ghost" onclick="cancelRequest(1)">Cancel</button>
+
+            <span class="status pending">pending</span>
+          </div>
         </div>
       </div>
-      <div class="card row ">
-        <div style="flex:1;min-width:200px">
-          <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            💼 SDE Intern at Zoho
-            
-            
-          </h3>
-          <p>6-month internship, Chennai. Strong DSA required. Referral available.</p>
+
+      <h2>My Sessions</h2>
+      <div id="mySessions">
+        <p class="muted">No sessions booked yet.</p>
+      </div>
+
+      <h2>Announcements &amp; Jobs for You <span class="count" id="feedCountStudent">3</span></h2>
+      <p class="subtitle" id="studentFeedSubtitle">Showing only posts meant for Rahul Sharma — Software, Batch 2024.
+        Posts targeted at other students aren't shown here.</p>
+      <div id="feedStudent">
+        <div class="card row fresh">
+          <div style="flex:1;min-width:200px">
+            <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              💼 Backend Internship at Google
+              <span class="tag-new">NEW</span>
+
+            </h3>
+            <p>Summer 2025 backend interns. Strong Java &amp; system design.</p>
+          </div>
+          <div style="text-align:right">
+            <span class="badge">Job</span>
+            <div class="muted" style="margin-top:6px">by Priya Nair</div>
+            <div class="badge aud" style="margin-top:6px">🎓 Software students</div>
+          </div>
         </div>
-        <div style="text-align:right">
-          <span class="badge">Job</span>
-          <div class="muted" style="margin-top:6px">by Karthik Iyer</div>
-          <div class="badge aud" style="margin-top:6px">🎓 All students</div>
+        <div class="card row ">
+          <div style="flex:1;min-width:200px">
+            <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              📢 Mock Interview Drive — Dec 12
+
+
+            </h3>
+            <p>Sign up at the placement cell. Alumni volunteers needed as interviewers.</p>
+          </div>
+          <div style="text-align:right">
+            <span class="badge">Notice</span>
+            <div class="muted" style="margin-top:6px">by Admin</div>
+            <div class="badge aud" style="margin-top:6px">🌐 Everyone</div>
+          </div>
         </div>
-      </div></div>
+        <div class="card row ">
+          <div style="flex:1;min-width:200px">
+            <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              💼 SDE Intern at Zoho
 
-    <h2>Trusted resources <span class="count">Simulated</span></h2>
-    <div class="toolbar">
-      <input id="resourceSearch" type="text" placeholder="Search resources…" oninput="renderTrustedResources()">
-      <select id="resourceCategory" onchange="renderTrustedResources()">
-        <option value="">All categories</option>
-        <option value="Career">Career</option>
-        <option value="CV">CV</option>
-        <option value="Skills">Skills</option>
-        <option value="FAQ">FAQ</option>
-      </select>
-    </div>
-    <div id="trustedResourcesList"></div>
-  </section>
 
-  <!-- ================= ALUMNI ================= -->
-  <section id="view-alumni" class="hidden">
-    <h2>Monthly Digest — December <span class="count">Simulated</span></h2>
-    <p class="subtitle">Sample content only. Nothing here is sent to real people.</p>
-    <div id="digest"></div>
+            </h3>
+            <p>6-month internship, Chennai. Strong DSA required. Referral available.</p>
+          </div>
+          <div style="text-align:right">
+            <span class="badge">Job</span>
+            <div class="muted" style="margin-top:6px">by Karthik Iyer</div>
+            <div class="badge aud" style="margin-top:6px">🎓 All students</div>
+          </div>
+        </div>
+      </div>
 
-    <h2>Mentorship Requests</h2>
-    <div id="incomingRequests"></div>
-
-    <h2>Upcoming Sessions</h2>
-    <div id="alumniSessions"></div>
-
-    <h2>Post a Job / Referral</h2>
-    <div class="card">
-      <input id="jobTitle" type="text" placeholder="Job title (e.g. SDE Intern at Zoho)" style="width:100%;margin-bottom:10px">
-      <textarea id="jobBody" rows="3" placeholder="Short description…" style="width:100%;margin-bottom:10px"></textarea>
-      <div class="label">Who should see this?</div>
-      <div class="toolbar" style="margin-bottom:10px">
-        <select id="jobAudience" onchange="updateAudienceField('job')">
-          <option value="students">All Students</option>
-          <option value="domain">Students in a specific domain</option>
-          <option value="batch">Students of a specific batch</option>
-          <option value="student">One specific student</option>
-          <option value="mentors">All Mentors</option>
-          <option value="all">Everyone</option>
+      <h2>Trusted resources <span class="count">Simulated</span></h2>
+      <div class="toolbar">
+        <input id="resourceSearch" type="text" placeholder="Search resources…" oninput="renderTrustedResources()">
+        <select id="resourceCategory" onchange="renderTrustedResources()">
+          <option value="">All categories</option>
+          <option value="Career">Career</option>
+          <option value="CV">CV</option>
+          <option value="Skills">Skills</option>
+          <option value="FAQ">FAQ</option>
         </select>
-        <select id="jobTarget" style="display:none"></select>
       </div>
-      <button class="btn small" onclick="postJob()">Post to community</button>
-    </div>
+      <div id="trustedResourcesList"></div>
+    </section>
 
-    <h2>Your Posts <span class="count" id="feedCountAlumni">0</span></h2>
-    <p class="subtitle">Only posts you've made, plus anything targeted at you or all mentors.</p>
-    <div id="feedAlumni"></div>
+    <!-- ================= ALUMNI ================= -->
+    <section id="view-alumni" class="hidden">
+      <h2>Monthly Digest — December <span class="count">Simulated</span></h2>
+      <p class="subtitle">Sample content only. Nothing here is sent to real people.</p>
+      <div id="digest"></div>
 
-    <h2>Suggest a Resource or Answer <span class="count">Simulated</span></h2>
-    <div class="card">
-      <input id="resTitle" type="text" placeholder="Title (e.g. How to structure a 1-page CV)" style="width:100%;margin-bottom:10px">
-      <select id="resCategory" style="width:100%;margin-bottom:10px">
-        <option value="Career">Career</option>
-        <option value="CV">CV</option>
-        <option value="Skills">Skills</option>
-        <option value="FAQ">FAQ</option>
-      </select>
-      <textarea id="resText" rows="3" placeholder="Short resource text or mentoring answer…" style="width:100%;margin-bottom:10px"></textarea>
-      <button class="btn small" onclick="suggestResource()">Submit for review</button>
-    </div>
-    <div id="mentorResourcesList"></div>
-  </section>
+      <h2>Mentorship Requests</h2>
+      <div id="incomingRequests"></div>
 
-  <!-- ================= ADMIN ================= -->
-  <section id="view-admin" class="hidden">
-    <h2>Overview</h2>
-    <div class="stats" id="stats"></div>
+      <h2>Upcoming Sessions</h2>
+      <div id="alumniSessions"></div>
 
-    <h2>Requests to review</h2>
-    <div id="requestReview"></div>
+      <h2>Post a Job / Referral</h2>
+      <div class="card">
+        <input id="jobTitle" type="text" placeholder="Job title (e.g. SDE Intern at Zoho)"
+          style="width:100%;margin-bottom:10px">
+        <textarea id="jobBody" rows="3" placeholder="Short description…"
+          style="width:100%;margin-bottom:10px"></textarea>
+        <div class="label">Who should see this?</div>
+        <div class="toolbar" style="margin-bottom:10px">
+          <select id="jobAudience" onchange="updateAudienceField('job')">
+            <option value="students">All Students</option>
+            <option value="domain">Students in a specific domain</option>
+            <option value="batch">Students of a specific batch</option>
+            <option value="student">One specific student</option>
+            <option value="mentors">All Mentors</option>
+            <option value="all">Everyone</option>
+          </select>
+          <select id="jobTarget" style="display:none"></select>
+        </div>
+        <button class="btn small" onclick="postJob()">Post to community</button>
+      </div>
 
-    <h2>Resources to review <span class="count">Simulated</span></h2>
-    <p class="subtitle">Resources are added by mentors, approved by the facilitator, and can be removed at any time.</p>
-    <div id="resourceReview"></div>
+      <h2>Your Posts <span class="count" id="feedCountAlumni">0</span></h2>
+      <p class="subtitle">Only posts you've made, plus anything targeted at you or all mentors.</p>
+      <div id="feedAlumni"></div>
 
-    <h2>Follow-up outcomes <span class="count">Simulated</span></h2>
-    <div id="followUpOutcomes"></div>
-
-    <h2>Digest Replies to Review</h2>
-    <div id="digestReview"></div>
-
-    <h2>Pending Alumni Approvals</h2>
-    <div id="pendingList"></div>
-
-    <h2>Post an Announcement</h2>
-    <div class="card">
-      <input id="annTitle" type="text" placeholder="Title (e.g. Mock Interview Drive)" style="width:100%;margin-bottom:10px">
-      <textarea id="annBody" rows="3" placeholder="Details…" style="width:100%;margin-bottom:10px"></textarea>
-      <div class="label">Who should see this?</div>
-      <div class="toolbar" style="margin-bottom:10px">
-        <select id="annAudience" onchange="updateAudienceField('ann')">
-          <option value="all">Everyone</option>
-          <option value="students">All Students</option>
-          <option value="mentors">All Mentors</option>
-          <option value="domain">Students in a specific domain</option>
-          <option value="batch">Students of a specific batch</option>
-          <option value="student">One specific student</option>
+      <h2>Suggest a Resource or Answer <span class="count">Simulated</span></h2>
+      <div class="card">
+        <input id="resTitle" type="text" placeholder="Title (e.g. How to structure a 1-page CV)"
+          style="width:100%;margin-bottom:10px">
+        <select id="resCategory" style="width:100%;margin-bottom:10px">
+          <option value="Career">Career</option>
+          <option value="CV">CV</option>
+          <option value="Skills">Skills</option>
+          <option value="FAQ">FAQ</option>
         </select>
-        <select id="annTarget" style="display:none"></select>
+        <textarea id="resText" rows="3" placeholder="Short resource text or mentoring answer…"
+          style="width:100%;margin-bottom:10px"></textarea>
+        <button class="btn small" onclick="suggestResource()">Submit for review</button>
       </div>
-      <button class="btn small" onclick="postAnnouncement()">Publish to community</button>
-    </div>
+      <div id="mentorResourcesList"></div>
+    </section>
 
-    <h2>All Community Posts <span class="count" id="feedCountAdmin">0</span></h2>
-    <p class="subtitle">As admin, you can see every post regardless of audience.</p>
-    <div id="feedAdmin"></div>
-  </section>
-</main>
+    <!-- ================= ADMIN ================= -->
+    <section id="view-admin" class="hidden">
+      <h2>Overview</h2>
+      <div class="stats" id="stats"></div>
 
-<div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-box" id="modalBox"></div>
-</div>
+      <h2>Requests to review</h2>
+      <div id="requestReview"></div>
 
-<div id="toast" class="toast hidden"></div>
+      <h2>Resources to review <span class="count">Simulated</span></h2>
+      <p class="subtitle">Resources are added by mentors, approved by the facilitator, and can be removed at any time.
+      </p>
+      <div id="resourceReview"></div>
 
-<script>
-/* ================= DATA ================= */
-const allStudents = ["Rahul Sharma", "Ananya Gupta", "Vikram Singh", "Meera Patel", "Rohan Das"];
-const studentProfile = {
-  "Rahul Sharma":  { domain:"Software", batch:"2024" },
-  "Ananya Gupta":  { domain:"Product",  batch:"2023" },
-  "Vikram Singh":  { domain:"Software", batch:"2024" },
-  "Meera Patel":   { domain:"Data",     batch:"2025" },
-  "Rohan Das":     { domain:"Software", batch:"2023" }
-};
-let currentStudent = "Rahul Sharma";
+      <h2>Follow-up outcomes <span class="count">Simulated</span></h2>
+      <div id="followUpOutcomes"></div>
 
-let alumni = [
-  { id:1, name:"Priya Nair", company:"Google", role:"Software Engineer", domain:"Software",
-    batch:"2018", location:"Bangalore", approved:true,
-    bio:"Backend engineer working on distributed systems. Happy to help with DSA, system design and interview prep.",
-    skills:["Java","System Design","DSA"],
-    slots:["Mon 10:00 AM","Wed 4:00 PM","Fri 6:00 PM"],
-    email:"priya.n@example.com", phone:"+91 98xxx 11223" },
-  { id:2, name:"Arjun Mehta", company:"Microsoft", role:"Product Manager", domain:"Product",
-    batch:"2016", location:"Hyderabad", approved:true,
-    bio:"PM with 6 years across B2B SaaS. I can guide you on PM case studies, resumes and networking.",
-    skills:["Product Strategy","Case Interviews","Roadmapping"],
-    slots:["Tue 5:00 PM","Thu 7:00 PM"],
-    email:"arjun.m@example.com", phone:"+91 90xxx 44556" },
-  { id:3, name:"Sneha Rao", company:"Deloitte", role:"Data Analyst", domain:"Data",
-    batch:"2019", location:"Pune", approved:true,
-    bio:"Data analyst focused on BI dashboards. Ask me about SQL, Power BI and analytics roles.",
-    skills:["SQL","Power BI","Statistics"],
-    slots:["Mon 6:00 PM","Sat 11:00 AM"],
-    email:"sneha.r@example.com", phone:"+91 88xxx 77889" },
-  { id:4, name:"Karthik Iyer", company:"Amazon", role:"SDE II", domain:"Software",
-    batch:"2017", location:"Chennai", approved:true,
-    bio:"SDE II on the payments team. Mock interviews and low-level design are my thing.",
-    skills:["C++","LLD","Mock Interviews"],
-    slots:["Wed 8:00 PM","Sun 4:00 PM"],
-    email:"karthik.i@example.com", phone:"+91 99xxx 33445" },
-  { id:5, name:"Divya Sharma", company:"Netflix", role:"UX Designer", domain:"Design",
-    batch:"2020", location:"Mumbai", approved:false,
-    bio:"Product designer. Portfolio reviews and design thinking.",
-    skills:["Figma","Portfolio Review","User Research"],
-    slots:["Thu 5:00 PM"],
-    email:"divya.s@example.com", phone:"+91 97xxx 55667" }
-];
+      <h2>Digest Replies to Review</h2>
+      <div id="digestReview"></div>
 
-let followUps = [];
+      <h2>Pending Alumni Approvals</h2>
+      <div id="pendingList"></div>
 
-let resources = [
-  { id:1, title:"1-Page Tech CV Checklist", category:"CV",
-    text:"Lead with impact metrics, keep projects to 2-3 bullet points, and tailor skills to the job description.",
-    status:"approved", by:"Priya Nair" },
-  { id:2, title:"Common Behavioural Interview FAQ", category:"FAQ",
-    text:"Use the STAR method (Situation, Task, Action, Result) and prepare 2 stories on conflict resolution and ownership.",
-    status:"approved", by:"Arjun Mehta" },
-  { id:3, title:"Backend Engineering Skills Roadmap", category:"Skills",
-    text:"Start with one language deeply, then master SQL indexing, REST APIs, caching, and basic system design.",
-    status:"approved", by:"Karthik Iyer" },
-  { id:4, title:"Mentoring Answer: Transitioning from Dev to Analytics", category:"Career",
-    text:"Build 2 end-to-end SQL + Power BI dashboards using public datasets before applying to analyst roles.",
-    status:"approved", by:"Sneha Rao" },
-  { id:5, title:"Mentoring Answer: How to Prepare for PM Case Rounds", category:"Career",
-    text:"Practice structuring product sense questions around user segments, pain points, and measurable success metrics.",
-    status:"approved", by:"Arjun Mehta" },
-  { id:6, title:"Mentoring Answer: Balancing DSA and Projects", category:"Skills",
-    text:"Aim for 2 medium DSA problems daily while keeping one deployed full-stack project ready to demo.",
-    status:"approved", by:"Priya Nair" }
-];
+      <h2>Post an Announcement</h2>
+      <div class="card">
+        <input id="annTitle" type="text" placeholder="Title (e.g. Mock Interview Drive)"
+          style="width:100%;margin-bottom:10px">
+        <textarea id="annBody" rows="3" placeholder="Details…" style="width:100%;margin-bottom:10px"></textarea>
+        <div class="label">Who should see this?</div>
+        <div class="toolbar" style="margin-bottom:10px">
+          <select id="annAudience" onchange="updateAudienceField('ann')">
+            <option value="all">Everyone</option>
+            <option value="students">All Students</option>
+            <option value="mentors">All Mentors</option>
+            <option value="domain">Students in a specific domain</option>
+            <option value="batch">Students of a specific batch</option>
+            <option value="student">One specific student</option>
+          </select>
+          <select id="annTarget" style="display:none"></select>
+        </div>
+        <button class="btn small" onclick="postAnnouncement()">Publish to community</button>
+      </div>
 
-// switchable mentor identity
-let currentMentorId = 1;
+      <h2>All Community Posts <span class="count" id="feedCountAdmin">0</span></h2>
+      <p class="subtitle">As admin, you can see every post regardless of audience.</p>
+      <div id="feedAdmin"></div>
+    </section>
+  </main>
 
-let requests = [
-  { id:1, alumniId:1, student:"Rahul Sharma", status:"pending", session:null,
-    messages:[{ from:"student", text:"Hi! Looking for guidance on backend interview prep.", time:"2 days ago" }] },
-  { id:2, alumniId:2, student:"Ananya Gupta", status:"accepted", session:"Tue 5:00 PM",
-    messages:[
-      { from:"student", text:"Would love help with PM case studies and a resume review.", time:"3 days ago" },
-      { from:"alumni", text:"Sure! Tuesday 5 PM works. Please send your resume beforehand.", time:"2 days ago" },
-      { from:"student", text:"Sending it now — thanks so much!", time:"2 days ago" }
-    ] },
-  { id:3, alumniId:1, student:"Vikram Singh", status:"accepted", session:null,
-    messages:[
-      { from:"student", text:"Could you review my system design approach for a payment gateway?", time:"1 day ago" },
-      { from:"alumni", text:"Happy to. Share a design doc and we'll go through it.", time:"20 hours ago" }
-    ] },
-  { id:4, alumniId:1, student:"Meera Patel", status:"pending", session:null,
-    messages:[{ from:"student", text:"Hi Priya, I'm preparing for Google interviews. Any tips for the coding round?", time:"5 hours ago" }] },
-  { id:5, alumniId:3, student:"Rohan Das", status:"pending", session:null,
-    messages:[{ from:"student", text:"I want to move into analytics from a dev role. Where do I start?", time:"1 day ago" }] }
-];
+  <div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
 
-let bookmarks = {
-  "Rahul Sharma": [2], "Ananya Gupta": [2, 4], "Vikram Singh": [],
-  "Meera Patel": [1], "Rohan Das": [4]
-};
+  <div id="toast" class="toast hidden"></div>
 
-let feed = [
-  { id:1, type:"job", title:"SDE Intern at Zoho",
-    body:"6-month internship, Chennai. Strong DSA required. Referral available.",
-    by:"Karthik Iyer", role:"alumni", audience:{ type:"students" } },
-  { id:2, type:"announcement", title:"Mock Interview Drive — Dec 12",
-    body:"Sign up at the placement cell. Alumni volunteers needed as interviewers.",
-    by:"Admin", role:"admin", audience:{ type:"all" } },
-  { id:3, type:"job", title:"Backend Internship at Google",
-    body:"Summer 2025 backend interns. Strong Java & system design.",
-    by:"Priya Nair", role:"alumni", audience:{ type:"domain", value:"Software" } },
-  { id:4, type:"announcement", title:"Mock Interview slot reserved",
-    body:"Reserved for Meera Patel — Google coding round prep this Saturday.",
-    by:"Priya Nair", role:"alumni", audience:{ type:"student", value:"Meera Patel" } }
-];
+  <script>
+    /* ================= DATA ================= */
+    const allStudents = ["Rahul Sharma", "Ananya Gupta", "Vikram Singh", "Meera Patel", "Rohan Das"];
+    const studentProfile = {
+      "Rahul Sharma": { domain: "Software", batch: "2024" },
+      "Ananya Gupta": { domain: "Product", batch: "2023" },
+      "Vikram Singh": { domain: "Software", batch: "2024" },
+      "Meera Patel": { domain: "Data", batch: "2025" },
+      "Rohan Das": { domain: "Software", batch: "2023" }
+    };
+    let currentStudent = "Rahul Sharma";
 
-let modalContext = {};
+    let alumni = [
+      {
+        id: 1, name: "Priya Nair", company: "Google", role: "Software Engineer", domain: "Software",
+        batch: "2018", location: "Bangalore", approved: true,
+        bio: "Backend engineer working on distributed systems. Happy to help with DSA, system design and interview prep.",
+        skills: ["Java", "System Design", "DSA"],
+        slots: ["Mon 10:00 AM", "Wed 4:00 PM", "Fri 6:00 PM"],
+        email: "priya.n@example.com", phone: "+91 98xxx 11223"
+      },
+      {
+        id: 2, name: "Arjun Mehta", company: "Microsoft", role: "Product Manager", domain: "Product",
+        batch: "2016", location: "Hyderabad", approved: true,
+        bio: "PM with 6 years across B2B SaaS. I can guide you on PM case studies, resumes and networking.",
+        skills: ["Product Strategy", "Case Interviews", "Roadmapping"],
+        slots: ["Tue 5:00 PM", "Thu 7:00 PM"],
+        email: "arjun.m@example.com", phone: "+91 90xxx 44556"
+      },
+      {
+        id: 3, name: "Sneha Rao", company: "Deloitte", role: "Data Analyst", domain: "Data",
+        batch: "2019", location: "Pune", approved: true,
+        bio: "Data analyst focused on BI dashboards. Ask me about SQL, Power BI and analytics roles.",
+        skills: ["SQL", "Power BI", "Statistics"],
+        slots: ["Mon 6:00 PM", "Sat 11:00 AM"],
+        email: "sneha.r@example.com", phone: "+91 88xxx 77889"
+      },
+      {
+        id: 4, name: "Karthik Iyer", company: "Amazon", role: "SDE II", domain: "Software",
+        batch: "2017", location: "Chennai", approved: true,
+        bio: "SDE II on the payments team. Mock interviews and low-level design are my thing.",
+        skills: ["C++", "LLD", "Mock Interviews"],
+        slots: ["Wed 8:00 PM", "Sun 4:00 PM"],
+        email: "karthik.i@example.com", phone: "+91 99xxx 33445"
+      },
+      {
+        id: 5, name: "Divya Sharma", company: "Netflix", role: "UX Designer", domain: "Design",
+        batch: "2020", location: "Mumbai", approved: false,
+        bio: "Product designer. Portfolio reviews and design thinking.",
+        skills: ["Figma", "Portfolio Review", "User Research"],
+        slots: ["Thu 5:00 PM"],
+        email: "divya.s@example.com", phone: "+91 97xxx 55667"
+      }
+    ];
 
-/* ================= HELPERS ================= */
-const esc = s => String(s).replace(/[&<>"']/g, c =>
-  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const initials = n => n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
-const shortText = (t, n=90) => t.length > n ? t.slice(0, n) + '…' : t;
-const getBookmarks = () => bookmarks[currentStudent] || (bookmarks[currentStudent] = []);
-const getMentor = () => alumni.find(a => a.id === currentMentorId);
+    let followUps = [];
 
-function closeModal() { document.getElementById('modal').classList.add('hidden'); }
-function showModal(html) {
-  document.getElementById('modalBox').innerHTML = html;
-  document.getElementById('modal').classList.remove('hidden');
-}
-function toast(msg, kind='ok') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.background = kind === 'ok' ? '#173328' : '#3a1f26';
-  t.style.color      = kind === 'ok' ? '#4ade80' : '#ff7a8a';
-  t.style.borderColor= kind === 'ok' ? '#2b5540' : '#5a2b38';
-  t.classList.remove('hidden');
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
-}
+    let resources = [
+      {
+        id: 1, title: "1-Page Tech CV Checklist", category: "CV",
+        text: "Lead with impact metrics, keep projects to 2-3 bullet points, and tailor skills to the job description.",
+        status: "approved", by: "Priya Nair"
+      },
+      {
+        id: 2, title: "Common Behavioural Interview FAQ", category: "FAQ",
+        text: "Use the STAR method (Situation, Task, Action, Result) and prepare 2 stories on conflict resolution and ownership.",
+        status: "approved", by: "Arjun Mehta"
+      },
+      {
+        id: 3, title: "Backend Engineering Skills Roadmap", category: "Skills",
+        text: "Start with one language deeply, then master SQL indexing, REST APIs, caching, and basic system design.",
+        status: "approved", by: "Karthik Iyer"
+      },
+      {
+        id: 4, title: "Mentoring Answer: Transitioning from Dev to Analytics", category: "Career",
+        text: "Build 2 end-to-end SQL + Power BI dashboards using public datasets before applying to analyst roles.",
+        status: "approved", by: "Sneha Rao"
+      },
+      {
+        id: 5, title: "Mentoring Answer: How to Prepare for PM Case Rounds", category: "Career",
+        text: "Practice structuring product sense questions around user segments, pain points, and measurable success metrics.",
+        status: "approved", by: "Arjun Mehta"
+      },
+      {
+        id: 6, title: "Mentoring Answer: Balancing DSA and Projects", category: "Skills",
+        text: "Aim for 2 medium DSA problems daily while keeping one deployed full-stack project ready to demo.",
+        status: "approved", by: "Priya Nair"
+      }
+    ];
 
-/* ================= ROLE & IDENTITY SWITCH ================= */
-function switchRole(role) {
-  document.getElementById('studentSwitch').classList.toggle('hidden', role !== 'student');
-  document.getElementById('mentorSwitch').classList.toggle('hidden', role !== 'alumni');
-  document.getElementById('view-student').classList.toggle('hidden', role !== 'student');
-  document.getElementById('view-alumni').classList.toggle('hidden', role !== 'alumni');
-  document.getElementById('view-admin').classList.toggle('hidden', role !== 'admin');
-  if (role === 'student') renderStudent();
-  if (role === 'alumni')  renderAlumni();
-  if (role === 'admin')   renderAdmin();
-}
+    // switchable mentor identity
+    let currentMentorId = 1;
 
-function switchStudent(name) {
-  currentStudent = name;
-  renderStudent();
-}
+    let requests = [
+      {
+        id: 1, alumniId: 1, student: "Rahul Sharma", status: "pending", session: null,
+        messages: [{ from: "student", text: "Hi! Looking for guidance on backend interview prep.", time: "2 days ago" }]
+      },
+      {
+        id: 2, alumniId: 2, student: "Ananya Gupta", status: "accepted", session: "Tue 5:00 PM",
+        messages: [
+          { from: "student", text: "Would love help with PM case studies and a resume review.", time: "3 days ago" },
+          { from: "alumni", text: "Sure! Tuesday 5 PM works. Please send your resume beforehand.", time: "2 days ago" },
+          { from: "student", text: "Sending it now — thanks so much!", time: "2 days ago" }
+        ]
+      },
+      {
+        id: 3, alumniId: 1, student: "Vikram Singh", status: "accepted", session: null,
+        messages: [
+          { from: "student", text: "Could you review my system design approach for a payment gateway?", time: "1 day ago" },
+          { from: "alumni", text: "Happy to. Share a design doc and we'll go through it.", time: "20 hours ago" }
+        ]
+      },
+      {
+        id: 4, alumniId: 1, student: "Meera Patel", status: "pending", session: null,
+        messages: [{ from: "student", text: "Hi Priya, I'm preparing for Google interviews. Any tips for the coding round?", time: "5 hours ago" }]
+      },
+      {
+        id: 5, alumniId: 3, student: "Rohan Das", status: "pending", session: null,
+        messages: [{ from: "student", text: "I want to move into analytics from a dev role. Where do I start?", time: "1 day ago" }]
+      }
+    ];
 
-function switchMentor(id) {
-  currentMentorId = id;
-  renderAlumni();
-}
+    let bookmarks = {
+      "Rahul Sharma": [2], "Ananya Gupta": [2, 4], "Vikram Singh": [],
+      "Meera Patel": [1], "Rohan Das": [4]
+    };
 
-function populateIdentitySelects() {
-  document.getElementById('studentSelect').innerHTML = allStudents.map(s =>
-    `<option value="${esc(s)}" ${s === currentStudent ? 'selected' : ''}>${esc(s)}</option>`
-  ).join('');
+    let feed = [
+      {
+        id: 1, type: "job", title: "SDE Intern at Zoho",
+        body: "6-month internship, Chennai. Strong DSA required. Referral available.",
+        by: "Karthik Iyer", role: "alumni", audience: { type: "students" }
+      },
+      {
+        id: 2, type: "announcement", title: "Mock Interview Drive — Dec 12",
+        body: "Sign up at the placement cell. Alumni volunteers needed as interviewers.",
+        by: "Admin", role: "admin", audience: { type: "all" }
+      },
+      {
+        id: 3, type: "job", title: "Backend Internship at Google",
+        body: "Summer 2025 backend interns. Strong Java & system design.",
+        by: "Priya Nair", role: "alumni", audience: { type: "domain", value: "Software" }
+      },
+      {
+        id: 4, type: "announcement", title: "Mock Interview slot reserved",
+        body: "Reserved for Meera Patel — Google coding round prep this Saturday.",
+        by: "Priya Nair", role: "alumni", audience: { type: "student", value: "Meera Patel" }
+      }
+    ];
 
-  // Only approved alumni can be "logged in"
-  document.getElementById('mentorSelect').innerHTML = alumni.filter(a => a.approved).map(a =>
-    `<option value="${a.id}" ${a.id === currentMentorId ? 'selected' : ''}>${esc(a.name)} — ${esc(a.company)}</option>`
-  ).join('');
-}
+    let modalContext = {};
 
-/* ================= FILTERS ================= */
-function populateFilters() {
-  const fill = (id, values, label) => {
-    const el = document.getElementById(id);
-    el.innerHTML = `<option value="">${label}</option>` +
-      values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-  };
-  const approved = alumni.filter(a => a.approved);
-  fill('filterDomain',  [...new Set(approved.map(a => a.domain))],   'All domains');
-  fill('filterBatch',   [...new Set(approved.map(a => a.batch))].sort(), 'All batches');
-  fill('filterLocation',[...new Set(approved.map(a => a.location))], 'All locations');
-}
-function resetFilters() {
-  document.getElementById('searchInput').value = '';
-  document.getElementById('filterDomain').value = '';
-  document.getElementById('filterBatch').value = '';
-  document.getElementById('filterLocation').value = '';
-  renderStudent();
-}
-function getFilteredAlumni() {
-  const q = document.getElementById('searchInput').value.toLowerCase().trim();
-  const d = document.getElementById('filterDomain').value;
-  const b = document.getElementById('filterBatch').value;
-  const l = document.getElementById('filterLocation').value;
-  const bmarks = getBookmarks();
+    /* ================= HELPERS ================= */
+    const esc = s => String(s).replace(/[&<>"']/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const initials = n => n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const shortText = (t, n = 90) => t.length > n ? t.slice(0, n) + '…' : t;
+    const getBookmarks = () => bookmarks[currentStudent] || (bookmarks[currentStudent] = []);
+    const getMentor = () => alumni.find(a => a.id === currentMentorId);
 
-  return alumni.filter(a => a.approved)
-    .filter(a => !q || (a.name + a.company + a.role).toLowerCase().includes(q))
-    .filter(a => !d || a.domain === d)
-    .filter(a => !b || a.batch === b)
-    .filter(a => !l || a.location === l)
-    .sort((x,y) => (bmarks.includes(y.id)?1:0) - (bmarks.includes(x.id)?1:0));
-}
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+    function showModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modal').classList.remove('hidden');
+    }
+    function toast(msg, kind = 'ok') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = kind === 'ok' ? '#173328' : '#3a1f26';
+      t.style.color = kind === 'ok' ? '#4ade80' : '#ff7a8a';
+      t.style.borderColor = kind === 'ok' ? '#2b5540' : '#5a2b38';
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
 
-/* ================= STUDENT ================= */
-function renderStudent() {
-  const list = getFilteredAlumni();
-  document.getElementById('mentorCount').textContent = list.length;
+    /* ================= ROLE & IDENTITY SWITCH ================= */
+    function switchRole(role) {
+      document.getElementById('studentSwitch').classList.toggle('hidden', role !== 'student');
+      document.getElementById('mentorSwitch').classList.toggle('hidden', role !== 'alumni');
+      document.getElementById('view-student').classList.toggle('hidden', role !== 'student');
+      document.getElementById('view-alumni').classList.toggle('hidden', role !== 'alumni');
+      document.getElementById('view-admin').classList.toggle('hidden', role !== 'admin');
+      if (role === 'student') renderStudent();
+      if (role === 'alumni') renderAlumni();
+      if (role === 'admin') renderAdmin();
+    }
 
-  document.getElementById('alumniGrid').innerHTML = list.length ? list.map(a => {
-    const hasOpen = requests.some(r =>
-      r.alumniId === a.id && r.student === currentStudent && r.status !== 'declined');
-    const saved = getBookmarks().includes(a.id);
-    return `
+    function switchStudent(name) {
+      currentStudent = name;
+      renderStudent();
+    }
+
+    function switchMentor(id) {
+      currentMentorId = id;
+      renderAlumni();
+    }
+
+    function populateIdentitySelects() {
+      document.getElementById('studentSelect').innerHTML = allStudents.map(s =>
+        `<option value="${esc(s)}" ${s === currentStudent ? 'selected' : ''}>${esc(s)}</option>`
+      ).join('');
+
+      // Only approved alumni can be "logged in"
+      document.getElementById('mentorSelect').innerHTML = alumni.filter(a => a.approved).map(a =>
+        `<option value="${a.id}" ${a.id === currentMentorId ? 'selected' : ''}>${esc(a.name)} — ${esc(a.company)}</option>`
+      ).join('');
+    }
+
+    /* ================= FILTERS ================= */
+    function populateFilters() {
+      const fill = (id, values, label) => {
+        const el = document.getElementById(id);
+        el.innerHTML = `<option value="">${label}</option>` +
+          values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      };
+      const approved = alumni.filter(a => a.approved);
+      fill('filterDomain', [...new Set(approved.map(a => a.domain))], 'All domains');
+      fill('filterBatch', [...new Set(approved.map(a => a.batch))].sort(), 'All batches');
+      fill('filterLocation', [...new Set(approved.map(a => a.location))], 'All locations');
+    }
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterDomain').value = '';
+      document.getElementById('filterBatch').value = '';
+      document.getElementById('filterLocation').value = '';
+      renderStudent();
+    }
+    function getFilteredAlumni() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const d = document.getElementById('filterDomain').value;
+      const b = document.getElementById('filterBatch').value;
+      const l = document.getElementById('filterLocation').value;
+      const bmarks = getBookmarks();
+
+      return alumni.filter(a => a.approved)
+        .filter(a => !q || (a.name + a.company + a.role).toLowerCase().includes(q))
+        .filter(a => !d || a.domain === d)
+        .filter(a => !b || a.batch === b)
+        .filter(a => !l || a.location === l)
+        .sort((x, y) => (bmarks.includes(y.id) ? 1 : 0) - (bmarks.includes(x.id) ? 1 : 0));
+    }
+
+    /* ================= STUDENT ================= */
+    function renderStudent() {
+      const list = getFilteredAlumni();
+      document.getElementById('mentorCount').textContent = list.length;
+
+      document.getElementById('alumniGrid').innerHTML = list.length ? list.map(a => {
+        const hasOpen = requests.some(r =>
+          r.alumniId === a.id && r.student === currentStudent && r.status !== 'declined' && r.status !== 'not_shared');
+        const saved = getBookmarks().includes(a.id);
+        return `
       <div class="card">
         <div class="mentor-top">
           <div class="avatar">${initials(a.name)}</div>
-          <button class="star ${saved?'on':''}" title="Save mentor"
-                  onclick="toggleBookmark(${a.id})">${saved?'★':'☆'}</button>
+          <button class="star ${saved ? 'on' : ''}" title="Save mentor"
+                  onclick="toggleBookmark(${a.id})">${saved ? '★' : '☆'}</button>
         </div>
         <h3>${esc(a.name)}</h3>
         <p>${esc(a.role)} @ ${esc(a.company)}</p>
@@ -686,44 +1198,44 @@ function renderStudent() {
         </div>
         <div class="actions">
           <button class="btn small ghost" onclick="openProfile(${a.id})">Profile</button>
-          <button class="btn small" ${hasOpen?'disabled':''}
+          <button class="btn small" ${hasOpen ? 'disabled' : ''}
                   onclick="openRequestModal(${a.id})">
             ${hasOpen ? 'Requested' : 'Request'}
           </button>
         </div>
       </div>`;
-  }).join('') : '<p class="muted">No mentors match your filters.</p>';
+      }).join('') : '<p class="muted">No mentors match your filters.</p>';
 
-  const prof = studentProfile[currentStudent];
-  document.getElementById('studentFeedSubtitle').textContent =
-    `Showing only posts meant for ${currentStudent} — ${prof.domain}, Batch ${prof.batch}. ` +
-    `Posts targeted at other students aren't shown here.`;
+      const prof = studentProfile[currentStudent];
+      document.getElementById('studentFeedSubtitle').textContent =
+        `Showing only posts meant for ${currentStudent} — ${prof.domain}, Batch ${prof.batch}. ` +
+        `Posts targeted at other students aren't shown here.`;
 
-  renderMyRequests();
-  renderMySessions();
-  renderFeed('feedStudent', 'feedCountStudent', 'student');
-  renderTrustedResources();
-}
+      renderMyRequests();
+      renderMySessions();
+      renderFeed('feedStudent', 'feedCountStudent', 'student');
+      renderTrustedResources();
+    }
 
-function toggleBookmark(id) {
-  const list = getBookmarks();
-  bookmarks[currentStudent] = list.includes(id)
-    ? list.filter(x => x !== id)
-    : [...list, id];
-  renderStudent();
-}
+    function toggleBookmark(id) {
+      const list = getBookmarks();
+      bookmarks[currentStudent] = list.includes(id)
+        ? list.filter(x => x !== id)
+        : [...list, id];
+      renderStudent();
+    }
 
-function openProfile(id) {
-  const a = alumni.find(x => x.id === id);
-  const accepted = requests.find(r =>
-    r.alumniId === id && r.student === currentStudent && r.status === 'accepted');
+    function openProfile(id) {
+      const a = alumni.find(x => x.id === id);
+      const accepted = requests.find(r =>
+        r.alumniId === id && r.student === currentStudent && r.status === 'accepted');
 
-  const contactHTML = accepted
-    ? `<div class="contact"><span>📧 ${esc(a.email)}</span><span>📱 ${esc(a.phone)}</span></div>`
-    : `<div class="lock-box">🔒 Contact details are confidential.<br>
+      const contactHTML = accepted
+        ? `<div class="contact"><span>📧 ${esc(a.email)}</span><span>📱 ${esc(a.phone)}</span></div>`
+        : `<div class="lock-box">🔒 Contact details are confidential.<br>
          They are revealed only after ${esc(a.name.split(' ')[0])} accepts your request.</div>`;
 
-  showModal(`
+      showModal(`
     <h3>${esc(a.name)}</h3>
     <p class="muted">${esc(a.role)} @ ${esc(a.company)}</p>
     <p class="bio">${esc(a.bio)}</p>
@@ -744,12 +1256,12 @@ function openProfile(id) {
       <button class="btn ghost" onclick="closeModal()">Close</button>
     </div>
   `);
-}
+    }
 
-function openRequestModal(id) {
-  const a = alumni.find(x => x.id === id);
-  modalContext = { alumniId: id };
-  showModal(`
+    function openRequestModal(id) {
+      const a = alumni.find(x => x.id === id);
+      modalContext = { alumniId: id };
+      showModal(`
     <h3>Request Mentorship</h3>
     <p class="muted">To ${esc(a.name)} — ${esc(a.role)} @ ${esc(a.company)}</p>
     <div class="label" style="margin-top:12px">Need type</div>
@@ -766,42 +1278,45 @@ function openRequestModal(id) {
       <button class="btn" onclick="confirmRequest()">Send Request</button>
     </div>
   `);
-}
+    }
 
-function confirmRequest() {
-  const needType = document.getElementById('modalNeedType').value;
-  const desc = document.getElementById('modalDescription').value.trim()
-               || `Looking for ${needType.toLowerCase()}.`;
-  requests.push({
-    id: Date.now(), alumniId: modalContext.alumniId,
-    student: currentStudent, status: 'awaiting_review', session: null,
-    needType,
-    messages: [{ from:'student', text: `[${needType}] ${desc}`, time:'just now' }]
-  });
-  closeModal();
-  renderStudent();
-  toast('Request sent ✓ — awaiting review');
-}
+    function confirmRequest() {
+      const needType = document.getElementById('modalNeedType').value;
+      const desc = document.getElementById('modalDescription').value.trim()
+        || `Looking for ${needType.toLowerCase()}.`;
+      requests.push({
+        id: Date.now(), alumniId: modalContext.alumniId,
+        student: currentStudent, status: 'awaiting_review', session: null,
+        needType,
+        messages: [{ from: 'student', text: `[${needType}] ${desc}`, time: 'just now' }]
+      });
+      closeModal();
+      renderStudent();
+      toast('Request sent ✓ — awaiting review');
+    }
 
-function cancelRequest(id) {
-  requests = requests.filter(r => r.id !== id);
-  renderStudent();
-  toast('Request cancelled', 'warn');
-}
+    function cancelRequest(id) {
+      requests = requests.filter(r => r.id !== id);
+      renderStudent();
+      toast('Request cancelled', 'warn');
+    }
 
-function renderMyRequests() {
-  const my = requests.filter(r => r.student === currentStudent);
-  document.getElementById('myRequests').innerHTML = my.length ? my.map(r => {
-    const a = alumni.find(x => x.id === r.alumniId);
-    const last = r.messages[r.messages.length - 1];
-    const mentorReplies = r.messages.filter(m => m.from === 'alumni').length;
-    return `
+    function renderMyRequests() {
+      const my = requests.filter(r => r.student === currentStudent);
+      document.getElementById('myRequests').innerHTML = my.length ? my.map(r => {
+        const a = alumni.find(x => x.id === r.alumniId);
+        const last = r.messages[r.messages.length - 1];
+        const mentorReplies = r.messages.filter(m => m.from === 'alumni').length;
+        return `
       <div class="card row">
         <div style="flex:1;min-width:200px">
           <h3>${esc(a ? a.name : 'Unknown')}</h3>
           <p>${esc(shortText(last.text))}</p>
           ${mentorReplies > 0
-            ? `<div class="msg-hint">💬 ${mentorReplies} ${mentorReplies===1?'reply':'replies'} from mentor</div>`
+            ? `<div class="msg-hint">💬 ${mentorReplies} ${mentorReplies === 1 ? 'reply' : 'replies'} from mentor</div>`
+            : ''}
+          ${r.status === 'not_shared'
+            ? `<div class="msg-hint">The facilitator did not share this request. You can send a revised one.</div>`
             : ''}
         </div>
         <div class="actions">
@@ -813,15 +1328,15 @@ function renderMyRequests() {
           <span class="status ${r.status}">${r.status === 'awaiting_review' ? 'Awaiting review' : r.status === 'not_shared' ? 'Not shared' : r.status === 'pending' ? 'With mentor' : r.status}</span>
         </div>
       </div>`;
-  }).join('') : '<p class="muted">No requests yet.</p>';
-}
+      }).join('') : '<p class="muted">No requests yet.</p>';
+    }
 
-function openSessionModal(reqId) {
-  const r = requests.find(x => x.id === reqId);
-  const a = alumni.find(x => x.id === r.alumniId);
-  const taken = requests.filter(x => x.alumniId === a.id && x.session).map(x => x.session);
+    function openSessionModal(reqId) {
+      const r = requests.find(x => x.id === reqId);
+      const a = alumni.find(x => x.id === r.alumniId);
+      const taken = requests.filter(x => x.alumniId === a.id && x.session).map(x => x.session);
 
-  showModal(`
+      showModal(`
     <h3>Book a Session</h3>
     <p class="muted">With ${esc(a.name)} — pick an available slot</p>
     <div class="slot-list" style="margin-top:14px">
@@ -835,21 +1350,21 @@ function openSessionModal(reqId) {
       <button class="btn ghost" onclick="closeModal()">Cancel</button>
     </div>
   `);
-}
+    }
 
-function bookSession(reqId, slot) {
-  const r = requests.find(x => x.id === reqId);
-  if (r) r.session = slot;
-  closeModal();
-  renderStudent();
-  toast(`Session booked for ${slot}`);
-}
+    function bookSession(reqId, slot) {
+      const r = requests.find(x => x.id === reqId);
+      if (r) r.session = slot;
+      closeModal();
+      renderStudent();
+      toast(`Session booked for ${slot}`);
+    }
 
-function renderMySessions() {
-  const mine = requests.filter(r => r.student === currentStudent && r.session);
-  document.getElementById('mySessions').innerHTML = mine.length ? mine.map(r => {
-    const a = alumni.find(x => x.id === r.alumniId);
-    return `
+    function renderMySessions() {
+      const mine = requests.filter(r => r.student === currentStudent && r.session);
+      document.getElementById('mySessions').innerHTML = mine.length ? mine.map(r => {
+        const a = alumni.find(x => x.id === r.alumniId);
+        return `
       <div class="card row">
         <div>
           <h3>${esc(a.name)}</h3>
@@ -857,27 +1372,27 @@ function renderMySessions() {
         </div>
         <span class="status accepted">Confirmed</span>
       </div>`;
-  }).join('') : '<p class="muted">No sessions booked yet.</p>';
-}
+      }).join('') : '<p class="muted">No sessions booked yet.</p>';
+    }
 
-/* ================= CHAT ================= */
-function openChat(reqId, viewer) {
-  const r = requests.find(x => x.id === reqId);
-  if (!r) return;
-  const a = alumni.find(x => x.id === r.alumniId);
-  const otherName = viewer === 'student' ? a.name : r.student;
+    /* ================= CHAT ================= */
+    function openChat(reqId, viewer) {
+      const r = requests.find(x => x.id === reqId);
+      if (!r) return;
+      const a = alumni.find(x => x.id === r.alumniId);
+      const otherName = viewer === 'student' ? a.name : r.student;
 
-  const bubbles = r.messages.map(m => {
-    const isMe = m.from === viewer;
-    const author = m.from === 'student' ? r.student : a.name;
-    return `
+      const bubbles = r.messages.map(m => {
+        const isMe = m.from === viewer;
+        const author = m.from === 'student' ? r.student : a.name;
+        return `
       <div class="bubble-row ${isMe ? 'me' : 'them'}">
         <div class="bubble">${esc(m.text)}</div>
         <div class="bubble-meta">${isMe ? 'You' : esc(author)} · ${esc(m.time)}</div>
       </div>`;
-  }).join('');
+      }).join('');
 
-  showModal(`
+      showModal(`
     <h3>Conversation</h3>
     <p class="muted">${esc(otherName)}</p>
     <div class="chat-thread">${bubbles}</div>
@@ -887,70 +1402,70 @@ function openChat(reqId, viewer) {
       <button class="btn" onclick="sendChat(${reqId}, '${viewer}')">Send</button>
     </div>
   `);
-}
+    }
 
-function sendChat(reqId, viewer) {
-  const r = requests.find(x => x.id === reqId);
-  const text = document.getElementById('chatInput').value.trim();
-  if (!r || !text) return;
-  r.messages.push({ from: viewer, text, time: 'just now' });
-  closeModal();
-  if (viewer === 'student') renderStudent();
-  else renderAlumni();
-  toast('Message sent ✓');
-}
+    function sendChat(reqId, viewer) {
+      const r = requests.find(x => x.id === reqId);
+      const text = document.getElementById('chatInput').value.trim();
+      if (!r || !text) return;
+      r.messages.push({ from: viewer, text, time: 'just now' });
+      closeModal();
+      if (viewer === 'student') renderStudent();
+      else renderAlumni();
+      toast('Message sent ✓');
+    }
 
-/* ================= AUDIENCE HELPERS ================= */
-function audienceLabel(a) {
-  if (!a) return "🌐 Everyone";
-  switch (a.type) {
-    case 'all':      return "🌐 Everyone";
-    case 'students': return "🎓 All students";
-    case 'mentors':  return "🧑‍💼 All mentors";
-    case 'domain':   return `🎓 ${a.value} students`;
-    case 'batch':    return `🎓 Batch ${a.value}`;
-    case 'student':  return `🎓 Only ${a.value}`;
-    default:         return "🌐 Everyone";
-  }
-}
+    /* ================= AUDIENCE HELPERS ================= */
+    function audienceLabel(a) {
+      if (!a) return "🌐 Everyone";
+      switch (a.type) {
+        case 'all': return "🌐 Everyone";
+        case 'students': return "🎓 All students";
+        case 'mentors': return "🧑‍💼 All mentors";
+        case 'domain': return `🎓 ${a.value} students`;
+        case 'batch': return `🎓 Batch ${a.value}`;
+        case 'student': return `🎓 Only ${a.value}`;
+        default: return "🌐 Everyone";
+      }
+    }
 
-function feedVisibleTo(item, viewer) {
-  if (viewer.role === 'admin') return true;
-  if (item.by === viewer.name) return true;
-  const a = item.audience || { type:'all' };
-  if (a.type === 'all') return true;
-  if (a.type === 'students' && viewer.role === 'student') return true;
-  if (a.type === 'mentors'  && viewer.role === 'alumni')  return true;
-  if (a.type === 'domain'   && viewer.role === 'student' && viewer.domain === a.value) return true;
-  if (a.type === 'batch'    && viewer.role === 'student' && viewer.batch  === a.value) return true;
-  if (a.type === 'student'  && viewer.role === 'student' && viewer.name   === a.value) return true;
-  return false;
-}
+    function feedVisibleTo(item, viewer) {
+      if (viewer.role === 'admin') return true;
+      if (item.by === viewer.name) return true;
+      const a = item.audience || { type: 'all' };
+      if (a.type === 'all') return true;
+      if (a.type === 'students' && viewer.role === 'student') return true;
+      if (a.type === 'mentors' && viewer.role === 'alumni') return true;
+      if (a.type === 'domain' && viewer.role === 'student' && viewer.domain === a.value) return true;
+      if (a.type === 'batch' && viewer.role === 'student' && viewer.batch === a.value) return true;
+      if (a.type === 'student' && viewer.role === 'student' && viewer.name === a.value) return true;
+      return false;
+    }
 
-function getViewerContext(role) {
-  if (role === 'student') {
-    const prof = studentProfile[currentStudent] || { domain:'', batch:'' };
-    return { role:'student', name: currentStudent, domain: prof.domain, batch: prof.batch };
-  }
-  if (role === 'alumni') {
-    const me = getMentor();
-    return { role:'alumni', name: me.name, domain: me.domain, batch: me.batch };
-  }
-  return { role:'admin', name:'Admin' };
-}
+    function getViewerContext(role) {
+      if (role === 'student') {
+        const prof = studentProfile[currentStudent] || { domain: '', batch: '' };
+        return { role: 'student', name: currentStudent, domain: prof.domain, batch: prof.batch };
+      }
+      if (role === 'alumni') {
+        const me = getMentor();
+        return { role: 'alumni', name: me.name, domain: me.domain, batch: me.batch };
+      }
+      return { role: 'admin', name: 'Admin' };
+    }
 
-/* ================= FEED ================= */
-function renderFeed(containerId, countId, role) {
-  const el = document.getElementById(containerId);
-  const viewer = getViewerContext(role);
-  const visible = feed.filter(f => feedVisibleTo(f, viewer));
+    /* ================= FEED ================= */
+    function renderFeed(containerId, countId, role) {
+      const el = document.getElementById(containerId);
+      const viewer = getViewerContext(role);
+      const visible = feed.filter(f => feedVisibleTo(f, viewer));
 
-  if (countId) document.getElementById(countId).textContent = visible.length;
+      if (countId) document.getElementById(countId).textContent = visible.length;
 
-  el.innerHTML = visible.length ? visible.slice().reverse().map((f, i) => {
-    const isNew = i === 0;
-    const isMine = f.by === viewer.name;
-    return `
+      el.innerHTML = visible.length ? visible.slice().reverse().map((f, i) => {
+        const isNew = i === 0;
+        const isMine = f.by === viewer.name;
+        return `
       <div class="card row ${isNew ? 'fresh' : ''}">
         <div style="flex:1;min-width:200px">
           <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -966,63 +1481,63 @@ function renderFeed(containerId, countId, role) {
           <div class="badge aud" style="margin-top:6px">${audienceLabel(f.audience)}</div>
         </div>
       </div>`;
-  }).join('') : '<p class="muted">Nothing addressed to you yet — check back soon.</p>';
-}
+      }).join('') : '<p class="muted">Nothing addressed to you yet — check back soon.</p>';
+    }
 
-function reRenderActiveFeed() {
-  const role = document.getElementById('roleSelect').value;
-  if (role === 'student') renderFeed('feedStudent', 'feedCountStudent', 'student');
-  if (role === 'alumni')  renderFeed('feedAlumni', 'feedCountAlumni', 'alumni');
-  if (role === 'admin')   renderFeed('feedAdmin', 'feedCountAdmin', 'admin');
-}
+    function reRenderActiveFeed() {
+      const role = document.getElementById('roleSelect').value;
+      if (role === 'student') renderFeed('feedStudent', 'feedCountStudent', 'student');
+      if (role === 'alumni') renderFeed('feedAlumni', 'feedCountAlumni', 'alumni');
+      if (role === 'admin') renderFeed('feedAdmin', 'feedCountAdmin', 'admin');
+    }
 
-/* ---------- AUDIENCE SELECTORS IN FORMS ---------- */
-function updateAudienceField(prefix) {
-  const aud = document.getElementById(prefix + 'Audience').value;
-  const target = document.getElementById(prefix + 'Target');
-  if (aud === 'domain') {
-    target.style.display = 'inline-block';
-    target.innerHTML = [...new Set(alumni.filter(a => a.approved).map(a => a.domain))]
-      .map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
-  } else if (aud === 'batch') {
-    target.style.display = 'inline-block';
-    target.innerHTML = [...new Set(alumni.filter(a => a.approved).map(a => a.batch))].sort()
-      .map(b => `<option value="${esc(b)}">Batch ${esc(b)}</option>`).join('');
-  } else if (aud === 'student') {
-    target.style.display = 'inline-block';
-    target.innerHTML = allStudents.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-  } else {
-    target.style.display = 'none';
-    target.innerHTML = '';
-  }
-}
+    /* ---------- AUDIENCE SELECTORS IN FORMS ---------- */
+    function updateAudienceField(prefix) {
+      const aud = document.getElementById(prefix + 'Audience').value;
+      const target = document.getElementById(prefix + 'Target');
+      if (aud === 'domain') {
+        target.style.display = 'inline-block';
+        target.innerHTML = [...new Set(alumni.filter(a => a.approved).map(a => a.domain))]
+          .map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      } else if (aud === 'batch') {
+        target.style.display = 'inline-block';
+        target.innerHTML = [...new Set(alumni.filter(a => a.approved).map(a => a.batch))].sort()
+          .map(b => `<option value="${esc(b)}">Batch ${esc(b)}</option>`).join('');
+      } else if (aud === 'student') {
+        target.style.display = 'inline-block';
+        target.innerHTML = allStudents.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      } else {
+        target.style.display = 'none';
+        target.innerHTML = '';
+      }
+    }
 
-function getAudience(prefix) {
-  const type = document.getElementById(prefix + 'Audience').value;
-  if (type === 'domain' || type === 'batch' || type === 'student') {
-    return { type, value: document.getElementById(prefix + 'Target').value };
-  }
-  return { type };
-}
+    function getAudience(prefix) {
+      const type = document.getElementById(prefix + 'Audience').value;
+      if (type === 'domain' || type === 'batch' || type === 'student') {
+        return { type, value: document.getElementById(prefix + 'Target').value };
+      }
+      return { type };
+    }
 
-/* ================= ALUMNI ================= */
-function renderAlumni() {
-  renderDigest();
-  const me = getMentor();
-  const incoming = requests.filter(r => r.alumniId === currentMentorId && r.status !== 'awaiting_review' && r.status !== 'not_shared');
+    /* ================= ALUMNI ================= */
+    function renderAlumni() {
+      renderDigest();
+      const me = getMentor();
+      const incoming = requests.filter(r => r.alumniId === currentMentorId && r.status !== 'awaiting_review' && r.status !== 'not_shared');
 
-  document.getElementById('incomingRequests').innerHTML =
-    `<p class="muted" style="margin-top:-8px">Logged in as
+      document.getElementById('incomingRequests').innerHTML =
+        `<p class="muted" style="margin-top:-8px">Logged in as
        <b style="color:#e4e6eb">${esc(me.name)}</b> — ${esc(me.role)} @ ${esc(me.company)}</p>` +
-    (incoming.length ? incoming.map(r => {
-      const last = r.messages[r.messages.length - 1];
-      const studentMsgs = r.messages.filter(m => m.from === 'student').length;
-      return `
+        (incoming.length ? incoming.map(r => {
+          const last = r.messages[r.messages.length - 1];
+          const studentMsgs = r.messages.filter(m => m.from === 'student').length;
+          return `
         <div class="card row">
           <div style="flex:1;min-width:200px">
             <h3>${esc(r.student)}</h3>
             <p>${esc(shortText(last.text))}</p>
-            <div class="msg-hint">💬 ${r.messages.length} message${r.messages.length>1?'s':''} · ${studentMsgs} from student</div>
+            <div class="msg-hint">💬 ${r.messages.length} message${r.messages.length > 1 ? 's' : ''} · ${studentMsgs} from student</div>
             ${r.session ? `<p style="color:#4ade80;margin-top:4px">📅 Session: ${esc(r.session)}</p>` : ''}
             ${followUps.filter(f => f.reqId === r.id).map(f => `<p style="color:#4ade80;margin-top:4px">📝 Follow-up: ${esc(f.outcome)} — ${esc(f.nextStep)}</p>`).join('')}
           </div>
@@ -1036,78 +1551,78 @@ function renderAlumni() {
               : `<span class="status ${r.status}">${r.status}</span>`}
           </div>
         </div>`;
-    }).join('') : `<p class="muted">No incoming requests for ${esc(me.name)} yet.</p>`);
+        }).join('') : `<p class="muted">No incoming requests for ${esc(me.name)} yet.</p>`);
 
-  const sessions = incoming.filter(r => r.session);
-  document.getElementById('alumniSessions').innerHTML = sessions.length
-    ? sessions.map(r => `
+      const sessions = incoming.filter(r => r.session);
+      document.getElementById('alumniSessions').innerHTML = sessions.length
+        ? sessions.map(r => `
         <div class="card row">
           <div><h3>${esc(r.student)}</h3><p>${esc(r.session)}</p></div>
           <span class="status accepted">Scheduled</span>
         </div>`).join('')
-    : '<p class="muted">No sessions scheduled.</p>';
+        : '<p class="muted">No sessions scheduled.</p>';
 
-  renderFeed('feedAlumni', 'feedCountAlumni', 'alumni');
-  renderMentorResources();
-}
+      renderFeed('feedAlumni', 'feedCountAlumni', 'alumni');
+      renderMentorResources();
+    }
 
-function updateStatus(id, status) {
-  const r = requests.find(x => x.id === id);
-  if (r) r.status = status;
-  renderAlumni();
-  toast(status === 'accepted' ? 'Request accepted ✓ — contact revealed to student'
-                             : 'Request declined', status === 'accepted' ? 'ok' : 'warn');
-}
+    function updateStatus(id, status) {
+      const r = requests.find(x => x.id === id);
+      if (r) r.status = status;
+      renderAlumni();
+      toast(status === 'accepted' ? 'Request accepted ✓ — contact revealed to student'
+        : 'Request declined', status === 'accepted' ? 'ok' : 'warn');
+    }
 
-function postJob() {
-  const title = document.getElementById('jobTitle').value.trim();
-  const body  = document.getElementById('jobBody').value.trim();
-  if (!title) { toast('Add a title first', 'warn'); return; }
-  const aud = getAudience('job');
-  if ((aud.type === 'domain' || aud.type === 'batch' || aud.type === 'student') && !aud.value) {
-    toast('Pick a target for the audience', 'warn'); return;
-  }
-  const me = getMentor();
-  feed.push({
-    id: Date.now(), type:'job', title, body: body || '—',
-    by: me.name, role:'alumni', audience: aud
-  });
-  document.getElementById('jobTitle').value = '';
-  document.getElementById('jobBody').value = '';
-  document.getElementById('jobAudience').value = 'students';
-  updateAudienceField('job');
-  reRenderActiveFeed();
-  toast(`Job posted as ${me.name} ✓ — visible to ${audienceLabel(aud).replace(/^[^\s]+\s/, '')}`);
-}
+    function postJob() {
+      const title = document.getElementById('jobTitle').value.trim();
+      const body = document.getElementById('jobBody').value.trim();
+      if (!title) { toast('Add a title first', 'warn'); return; }
+      const aud = getAudience('job');
+      if ((aud.type === 'domain' || aud.type === 'batch' || aud.type === 'student') && !aud.value) {
+        toast('Pick a target for the audience', 'warn'); return;
+      }
+      const me = getMentor();
+      feed.push({
+        id: Date.now(), type: 'job', title, body: body || '—',
+        by: me.name, role: 'alumni', audience: aud
+      });
+      document.getElementById('jobTitle').value = '';
+      document.getElementById('jobBody').value = '';
+      document.getElementById('jobAudience').value = 'students';
+      updateAudienceField('job');
+      reRenderActiveFeed();
+      toast(`Job posted as ${me.name} ✓ — visible to ${audienceLabel(aud).replace(/^[^\s]+\s/, '')}`);
+    }
 
-/* ================= MONTHLY DIGEST ================= */
-const digestQuestion = "How should a 3rd-year student start preparing for interviews?";
-let digestReplies = {};   // one entry per mentor
+    /* ================= MONTHLY DIGEST ================= */
+    const digestQuestion = "How should a 3rd-year student start preparing for interviews?";
+    let digestReplies = {};   // one entry per mentor
 
-function renderDigest() {
-  const r = digestReplies[currentMentorId];
-  let action;
-  if (!r) {
-    action = `<div class="actions">
+    function renderDigest() {
+      const r = digestReplies[currentMentorId];
+      let action;
+      if (!r) {
+        action = `<div class="actions">
         <button class="btn small" onclick="setDigest('writing')">I can help</button>
         <button class="btn small ghost" onclick="setDigest('skip')">Not this month</button>
       </div>`;
-  } else if (r.state === 'writing') {
-    action = `<textarea id="digestAnswer" rows="3" style="width:100%;margin-bottom:8px"
+      } else if (r.state === 'writing') {
+        action = `<textarea id="digestAnswer" rows="3" style="width:100%;margin-bottom:8px"
         placeholder="Two or three lines is enough. Please leave out contact details."></textarea>
       <div class="actions">
         <button class="btn small" onclick="sendDigestAnswer()">Send for review</button>
         <button class="btn small ghost" onclick="setDigest(null)">Back</button>
       </div>`;
-  } else if (r.state === 'skip') {
-    action = `<p>No problem. You will get next month's digest as usual.</p>
+      } else if (r.state === 'skip') {
+        action = `<p>No problem. You will get next month's digest as usual.</p>
       <button class="btn small ghost" onclick="setDigest(null)">Change my answer</button>`;
-  } else {
-    const label = { pending:'Awaiting review', accepted:'Approved', declined:'Not shared' }[r.state];
-    action = `<p>Your answer: “${esc(r.text)}”</p><span class="status ${r.state}">${label}</span>
+      } else {
+        const label = { pending: 'Awaiting review', accepted: 'Approved', declined: 'Not shared' }[r.state];
+        action = `<p>Your answer: “${esc(r.text)}”</p><span class="status ${r.state}">${label}</span>
       <p style="margin-top:8px">A facilitator checks every answer before students can see it.</p>`;
-  }
-  document.getElementById('digest').innerHTML = `
+      }
+      document.getElementById('digest').innerHTML = `
     <div class="grid" style="margin-bottom:14px">
       <div class="card">
         <span class="badge">Opportunity</span>
@@ -1130,48 +1645,48 @@ function renderDigest() {
       <p>“${esc(digestQuestion)}”</p>
       ${action}
     </div>`;
-}
+    }
 
-function setDigest(state) {
-  if (state) digestReplies[currentMentorId] = { state };
-  else delete digestReplies[currentMentorId];
-  renderDigest();
-}
+    function setDigest(state) {
+      if (state) digestReplies[currentMentorId] = { state };
+      else delete digestReplies[currentMentorId];
+      renderDigest();
+    }
 
-function sendDigestAnswer() {
-  const text = document.getElementById('digestAnswer').value.trim();
-  if (!text) { toast('Write a short answer first', 'warn'); return; }
-  digestReplies[currentMentorId] = { state:'pending', text };
-  renderDigest();
-  toast('Sent to the facilitator for review ✓');
-}
+    function sendDigestAnswer() {
+      const text = document.getElementById('digestAnswer').value.trim();
+      if (!text) { toast('Write a short answer first', 'warn'); return; }
+      digestReplies[currentMentorId] = { state: 'pending', text };
+      renderDigest();
+      toast('Sent to the facilitator for review ✓');
+    }
 
-function renderDigestReview() {
-  const items = Object.entries(digestReplies).filter(([,r]) => r.state === 'pending');
-  document.getElementById('digestReview').innerHTML = items.length ? items.map(([id, r]) => {
-    const a = alumni.find(x => x.id === Number(id));
-    return `<div class="card row">
+    function renderDigestReview() {
+      const items = Object.entries(digestReplies).filter(([, r]) => r.state === 'pending');
+      document.getElementById('digestReview').innerHTML = items.length ? items.map(([id, r]) => {
+        const a = alumni.find(x => x.id === Number(id));
+        return `<div class="card row">
         <div style="flex:1;min-width:200px"><h3>${esc(a.name)}</h3><p>${esc(r.text)}</p></div>
         <div class="actions">
           <button class="btn small" onclick="reviewDigest(${id},'accepted')">Approve</button>
           <button class="btn small ghost" onclick="reviewDigest(${id},'declined')">Do not share</button>
         </div>
       </div>`;
-  }).join('') : '<p class="muted">No replies waiting.</p>';
-}
+      }).join('') : '<p class="muted">No replies waiting.</p>';
+    }
 
-function reviewDigest(id, state) {
-  digestReplies[id].state = state;
-  renderDigestReview();
-  toast(state === 'accepted' ? 'Answer approved ✓' : 'Answer not shared', state === 'accepted' ? 'ok' : 'warn');
-}
+    function reviewDigest(id, state) {
+      digestReplies[id].state = state;
+      renderDigestReview();
+      toast(state === 'accepted' ? 'Answer approved ✓' : 'Answer not shared', state === 'accepted' ? 'ok' : 'warn');
+    }
 
-function renderRequestReview() {
-  const toReview = requests.filter(r => r.status === 'awaiting_review');
-  document.getElementById('requestReview').innerHTML = toReview.length ? toReview.map(r => {
-    const a = alumni.find(x => x.id === r.alumniId);
-    const firstMsg = r.messages[0] ? r.messages[0].text : '';
-    return `
+    function renderRequestReview() {
+      const toReview = requests.filter(r => r.status === 'awaiting_review');
+      document.getElementById('requestReview').innerHTML = toReview.length ? toReview.map(r => {
+        const a = alumni.find(x => x.id === r.alumniId);
+        const firstMsg = r.messages[0] ? r.messages[0].text : '';
+        return `
       <div class="card row">
         <div style="flex:1;min-width:200px">
           <h3>${esc(r.student)} → ${esc(a ? a.name : 'Unknown')}</h3>
@@ -1182,33 +1697,33 @@ function renderRequestReview() {
           <button class="btn small ghost" onclick="reviewRequest(${r.id}, 'not_shared')">Do not share</button>
         </div>
       </div>`;
-  }).join('') : '<p class="muted">No requests awaiting review.</p>';
-}
+      }).join('') : '<p class="muted">No requests awaiting review.</p>';
+    }
 
-function reviewRequest(id, newStatus) {
-  const r = requests.find(x => x.id === id);
-  if (r) r.status = newStatus;
-  renderAdmin();
-  toast(newStatus === 'pending' ? 'Request approved ✓ — now visible to mentor' : 'Request not shared',
+    function reviewRequest(id, newStatus) {
+      const r = requests.find(x => x.id === id);
+      if (r) r.status = newStatus;
+      renderAdmin();
+      toast(newStatus === 'pending' ? 'Request approved ✓ — now visible to mentor' : 'Request not shared',
         newStatus === 'pending' ? 'ok' : 'warn');
-}
+    }
 
-/* ================= ADMIN ================= */
-function renderAdmin() {
-  renderRequestReview();
-  renderResourceReview();
-  renderFollowUpOutcomes();
-  renderDigestReview();
-  const approved = alumni.filter(a => a.approved).length;
-  const pending  = alumni.filter(a => !a.approved);
+    /* ================= ADMIN ================= */
+    function renderAdmin() {
+      renderRequestReview();
+      renderResourceReview();
+      renderFollowUpOutcomes();
+      renderDigestReview();
+      const approved = alumni.filter(a => a.approved).length;
+      const pending = alumni.filter(a => !a.approved);
 
-  document.getElementById('stats').innerHTML = `
+      document.getElementById('stats').innerHTML = `
     <div class="stat"><div class="num">${approved}</div><div class="muted">Approved Alumni</div></div>
     <div class="stat"><div class="num">${pending.length}</div><div class="muted">Pending Approvals</div></div>
     <div class="stat"><div class="num">${requests.length}</div><div class="muted">Total Requests</div></div>`;
 
-  document.getElementById('pendingList').innerHTML = pending.length
-    ? pending.map(a => `
+      document.getElementById('pendingList').innerHTML = pending.length
+        ? pending.map(a => `
         <div class="card row">
           <div>
             <h3>${esc(a.name)}</h3>
@@ -1216,52 +1731,52 @@ function renderAdmin() {
           </div>
           <button class="btn small" onclick="approveAlumni(${a.id})">Approve</button>
         </div>`).join('')
-    : '<p class="muted">Nothing pending.</p>';
+        : '<p class="muted">Nothing pending.</p>';
 
-  renderFeed('feedAdmin', 'feedCountAdmin', 'admin');
-}
+      renderFeed('feedAdmin', 'feedCountAdmin', 'admin');
+    }
 
-function approveAlumni(id) {
-  const a = alumni.find(x => x.id === id);
-  if (a) a.approved = true;
-  populateFilters();
-  populateIdentitySelects();   // new mentor now appears in the "As:" dropdown
-  renderAdmin();
-  toast(`${a ? a.name : 'Alumni'} approved ✓ — now selectable as a mentor`);
-}
+    function approveAlumni(id) {
+      const a = alumni.find(x => x.id === id);
+      if (a) a.approved = true;
+      populateFilters();
+      populateIdentitySelects();   // new mentor now appears in the "As:" dropdown
+      renderAdmin();
+      toast(`${a ? a.name : 'Alumni'} approved ✓ — now selectable as a mentor`);
+    }
 
-function postAnnouncement() {
-  const title = document.getElementById('annTitle').value.trim();
-  const body  = document.getElementById('annBody').value.trim();
-  if (!title) { toast('Add a title first', 'warn'); return; }
-  const aud = getAudience('ann');
-  if ((aud.type === 'domain' || aud.type === 'batch' || aud.type === 'student') && !aud.value) {
-    toast('Pick a target for the audience', 'warn'); return;
-  }
-  feed.push({
-    id: Date.now(), type:'announcement', title, body: body || '—',
-    by:'Admin', role:'admin', audience: aud
-  });
-  document.getElementById('annTitle').value = '';
-  document.getElementById('annBody').value = '';
-  document.getElementById('annAudience').value = 'all';
-  updateAudienceField('ann');
-  reRenderActiveFeed();
-  toast(`Announcement published ✓ — visible to ${audienceLabel(aud).replace(/^[^\s]+\s/, '')}`);
-}
+    function postAnnouncement() {
+      const title = document.getElementById('annTitle').value.trim();
+      const body = document.getElementById('annBody').value.trim();
+      if (!title) { toast('Add a title first', 'warn'); return; }
+      const aud = getAudience('ann');
+      if ((aud.type === 'domain' || aud.type === 'batch' || aud.type === 'student') && !aud.value) {
+        toast('Pick a target for the audience', 'warn'); return;
+      }
+      feed.push({
+        id: Date.now(), type: 'announcement', title, body: body || '—',
+        by: 'Admin', role: 'admin', audience: aud
+      });
+      document.getElementById('annTitle').value = '';
+      document.getElementById('annBody').value = '';
+      document.getElementById('annAudience').value = 'all';
+      updateAudienceField('ann');
+      reRenderActiveFeed();
+      toast(`Announcement published ✓ — visible to ${audienceLabel(aud).replace(/^[^\s]+\s/, '')}`);
+    }
 
-/* ================= RESOURCES & FOLLOW-UPS ================= */
-function renderTrustedResources() {
-  const q = (document.getElementById('resourceSearch')?.value || '').toLowerCase();
-  const cat = document.getElementById('resourceCategory')?.value || '';
-  const list = resources.filter(r =>
-    r.status === 'approved' &&
-    (!cat || r.category === cat) &&
-    (!q || r.title.toLowerCase().includes(q) || r.text.toLowerCase().includes(q))
-  );
-  const el = document.getElementById('trustedResourcesList');
-  if (!el) return;
-  el.innerHTML = list.length ? list.map(r => `
+    /* ================= RESOURCES & FOLLOW-UPS ================= */
+    function renderTrustedResources() {
+      const q = (document.getElementById('resourceSearch')?.value || '').toLowerCase();
+      const cat = document.getElementById('resourceCategory')?.value || '';
+      const list = resources.filter(r =>
+        r.status === 'approved' &&
+        (!cat || r.category === cat) &&
+        (!q || r.title.toLowerCase().includes(q) || r.text.toLowerCase().includes(q))
+      );
+      const el = document.getElementById('trustedResourcesList');
+      if (!el) return;
+      el.innerHTML = list.length ? list.map(r => `
     <div class="card">
       <div class="row" style="margin-bottom:6px">
         <h3 style="margin:0">${esc(r.title)}</h3>
@@ -1272,28 +1787,35 @@ function renderTrustedResources() {
         </div>
       </div>
       <p style="margin:0">${esc(r.text)}</p>
-    </div>`).join('') : '<p class="muted">No matching resources.</p>';
-}
+    </div>`).join('') : `
+      <div class="card">
+        <p class="muted" style="margin:0 0 10px">No matching resources yet. Try one of these topics:</p>
+        <div class="actions" style="margin-bottom:10px">
+          ${['Career', 'CV', 'Skills', 'FAQ'].map(t => `<button class="btn ghost small" onclick="document.getElementById('resourceSearch').value='';document.getElementById('resourceCategory').value='${t}';renderTrustedResources()">${t}</button>`).join('')}
+        </div>
+        <p class="muted" style="margin:0">Mentors can suggest new resources, and the facilitator approves them.</p>
+      </div>`;
+    }
 
-function suggestResource() {
-  const title = document.getElementById('resTitle').value.trim();
-  const category = document.getElementById('resCategory').value;
-  const text = document.getElementById('resText').value.trim();
-  if (!title || !text) { toast('Add a title and text first', 'warn'); return; }
-  const me = getMentor();
-  resources.push({ id: Date.now(), title, category, text, status: 'awaiting_review', by: me.name });
-  document.getElementById('resTitle').value = '';
-  document.getElementById('resText').value = '';
-  renderMentorResources();
-  toast('Resource submitted ✓ — awaiting facilitator review');
-}
+    function suggestResource() {
+      const title = document.getElementById('resTitle').value.trim();
+      const category = document.getElementById('resCategory').value;
+      const text = document.getElementById('resText').value.trim();
+      if (!title || !text) { toast('Add a title and text first', 'warn'); return; }
+      const me = getMentor();
+      resources.push({ id: Date.now(), title, category, text, status: 'awaiting_review', by: me.name });
+      document.getElementById('resTitle').value = '';
+      document.getElementById('resText').value = '';
+      renderMentorResources();
+      toast('Resource submitted ✓ — awaiting facilitator review');
+    }
 
-function renderMentorResources() {
-  const me = getMentor();
-  const mine = resources.filter(r => r.by === me.name && r.status === 'awaiting_review');
-  const el = document.getElementById('mentorResourcesList');
-  if (!el) return;
-  el.innerHTML = mine.map(r => `
+    function renderMentorResources() {
+      const me = getMentor();
+      const mine = resources.filter(r => r.by === me.name && r.status === 'awaiting_review');
+      const el = document.getElementById('mentorResourcesList');
+      if (!el) return;
+      el.innerHTML = mine.map(r => `
     <div class="card row" style="margin-top:10px">
       <div style="flex:1;min-width:200px">
         <h3>${esc(r.title)} <span class="badge">${esc(r.category)}</span></h3>
@@ -1304,13 +1826,13 @@ function renderMentorResources() {
         <span class="badge">Simulated</span>
       </div>
     </div>`).join('');
-}
+    }
 
-function renderResourceReview() {
-  const toReview = resources.filter(r => r.status === 'awaiting_review');
-  const el = document.getElementById('resourceReview');
-  if (!el) return;
-  el.innerHTML = toReview.length ? toReview.map(r => `
+    function renderResourceReview() {
+      const toReview = resources.filter(r => r.status === 'awaiting_review');
+      const el = document.getElementById('resourceReview');
+      if (!el) return;
+      el.innerHTML = toReview.length ? toReview.map(r => `
     <div class="card row">
       <div style="flex:1;min-width:200px">
         <h3>${esc(r.title)} <span class="badge">${esc(r.category)}</span></h3>
@@ -1321,22 +1843,22 @@ function renderResourceReview() {
         <button class="btn small ghost" onclick="reviewResource(${r.id}, 'removed')">Remove</button>
       </div>
     </div>`).join('') : '<p class="muted">No resources awaiting review.</p>';
-}
+    }
 
-function reviewResource(id, action) {
-  if (action === 'removed') {
-    resources = resources.filter(r => r.id !== id);
-  } else {
-    const r = resources.find(x => x.id === id);
-    if (r) r.status = 'approved';
-  }
-  renderAdmin();
-  toast(action === 'approved' ? 'Resource approved ✓ — visible to students' : 'Resource removed',
+    function reviewResource(id, action) {
+      if (action === 'removed') {
+        resources = resources.filter(r => r.id !== id);
+      } else {
+        const r = resources.find(x => x.id === id);
+        if (r) r.status = 'approved';
+      }
+      renderAdmin();
+      toast(action === 'approved' ? 'Resource approved ✓ — visible to students' : 'Resource removed',
         action === 'approved' ? 'ok' : 'warn');
-}
+    }
 
-function openFollowUpModal(reqId) {
-  showModal(`
+    function openFollowUpModal(reqId) {
+      showModal(`
     <h3>Record follow-up <span class="badge">Simulated</span></h3>
     <div class="label" style="margin-top:12px">Outcome</div>
     <select id="followUpOutcome" style="width:100%;margin-top:4px">
@@ -1352,28 +1874,28 @@ function openFollowUpModal(reqId) {
       <button class="btn" onclick="saveFollowUp(${reqId})">Save follow-up</button>
     </div>
   `);
-}
+    }
 
-function saveFollowUp(reqId) {
-  const outcome = document.getElementById('followUpOutcome').value;
-  const nextStep = document.getElementById('followUpNextStep').value.trim();
-  if (!nextStep) { toast('Add a one-line next step', 'warn'); return; }
-  const hasEmail = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(nextStep);
-  const hasPhone = /(\+?\d[\d\s-]{6,}\d)/.test(nextStep);
-  if (hasEmail || hasPhone) {
-    toast('Blocked: do not include email addresses or phone numbers', 'warn');
-    return;
-  }
-  followUps.push({ id: Date.now(), reqId, outcome, nextStep });
-  closeModal();
-  renderAlumni();
-  toast('Follow-up recorded ✓');
-}
+    function saveFollowUp(reqId) {
+      const outcome = document.getElementById('followUpOutcome').value;
+      const nextStep = document.getElementById('followUpNextStep').value.trim();
+      if (!nextStep) { toast('Add a one-line next step', 'warn'); return; }
+      const hasEmail = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(nextStep);
+      const hasPhone = /(\+?\d[\d\s-]{6,}\d)/.test(nextStep);
+      if (hasEmail || hasPhone) {
+        toast('Blocked: do not include email addresses or phone numbers', 'warn');
+        return;
+      }
+      followUps.push({ id: Date.now(), reqId, outcome, nextStep });
+      closeModal();
+      renderAlumni();
+      toast('Follow-up recorded ✓');
+    }
 
-function renderFollowUpOutcomes() {
-  const el = document.getElementById('followUpOutcomes');
-  if (!el) return;
-  el.innerHTML = followUps.length ? followUps.map(f => `
+    function renderFollowUpOutcomes() {
+      const el = document.getElementById('followUpOutcomes');
+      if (!el) return;
+      el.innerHTML = followUps.length ? followUps.map(f => `
     <div class="card row">
       <div style="flex:1;min-width:200px">
         <span class="status accepted">${esc(f.outcome)}</span>
@@ -1381,15 +1903,17 @@ function renderFollowUpOutcomes() {
       </div>
       <span class="badge">Simulated</span>
     </div>`).join('') : '<p class="muted">No follow-up outcomes recorded yet.</p>';
-}
+    }
 
-/* ================= INIT ================= */
-populateIdentitySelects();
-populateFilters();
-updateAudienceField('job');
-updateAudienceField('ann');
-document.getElementById('roleSelect').value = 'alumni';
-switchRole('alumni');
-</script>
+    /* ================= INIT ================= */
+    populateIdentitySelects();
+    populateFilters();
+    updateAudienceField('job');
+    updateAudienceField('ann');
+    document.getElementById('roleSelect').value = 'alumni';
+    switchRole('alumni');
+  </script>
 
-</body></html>
+</body>
+
+</html>
