@@ -614,8 +614,7 @@
       <ol class="muted" style="margin:0;padding-left:18px;line-height:1.7">
         <li><b>Digest:</b> in Alumni (Mentor) as Priya Nair, read the Monthly Digest, tap "I can help" and send a short
           answer. In Admin, approve it under "Digest Replies to Review".</li>
-        <li><b>Help request:</b> in Student as Rahul Sharma, click Request on a mentor, fill in the form and send it. It
-          shows "Awaiting review". In Admin, approve it under "Requests to review". The mentor then sees it.</li>
+        <li><b>Help request:</b> in Student as Rahul Sharma, click Request on a mentor, fill in the form and send it. It shows "Awaiting review". In Admin, under "Requests to review", tick the safeguarding check, choose who to share it with and click Approve. The mentor then sees it.</li>
         <li><b>Resources:</b> in Student, scroll to "Trusted resources" and search. In Alumni, use "Suggest a Resource
           or Answer". In Admin, approve it under "Resources to review".</li>
         <li><b>Follow-up:</b> in Alumni, on an accepted request, click "Record follow-up". In Admin, see the outcome
@@ -889,6 +888,13 @@
 
       <h2>Follow-up outcomes <span class="count">Simulated</span></h2>
       <div id="followUpOutcomes"></div>
+
+      <h2>Conversations (facilitator view) <span class="count">Simulated</span></h2>
+      <p class="subtitle">The facilitator can see every message between a young person and a mentor.</p>
+      <div id="conversationReview"></div>
+
+      <h2>Posts to review <span class="count">Simulated</span></h2>
+      <div id="postReview"></div>
 
       <h2>Digest Replies to Review</h2>
       <div id="digestReview"></div>
@@ -1227,13 +1233,7 @@
 
     function openProfile(id) {
       const a = alumni.find(x => x.id === id);
-      const accepted = requests.find(r =>
-        r.alumniId === id && r.student === currentStudent && r.status === 'accepted');
-
-      const contactHTML = accepted
-        ? `<div class="contact"><span>📧 ${esc(a.email)}</span><span>📱 ${esc(a.phone)}</span></div>`
-        : `<div class="lock-box">🔒 Contact details are confidential.<br>
-         They are revealed only after ${esc(a.name.split(' ')[0])} accepts your request.</div>`;
+      const contactHTML = `<div class="lock-box">🔒 Contact details are not shared. Replies are handled through the facilitator.</div>`;
 
       showModal(`
     <h3>${esc(a.name)}</h3>
@@ -1272,7 +1272,7 @@
     </select>
     <div class="label" style="margin-top:12px">One-line description</div>
     <input id="modalDescription" type="text" placeholder="Briefly describe what you need…" style="width:100%;margin-top:4px;margin-bottom:8px">
-    <p class="hint">🔒 Reviewed by the facilitator before sharing with ${esc(a.name.split(' ')[0])}.</p>
+    <p class="hint">🔒 Reviewed by the facilitator, who chooses the right mentor to share it with.</p>
     <p class="hint">Do not include personal details.</p>
     <div class="modal-actions">
       <button class="btn ghost" onclick="closeModal()">Cancel</button>
@@ -1403,7 +1403,7 @@
     <h3>Conversation</h3>
     <p class="muted">${esc(otherName)}</p>
     <div class="chat-thread">${bubbles}</div>
-    <p class="hint">Please keep personal details out of the chat.</p>
+    <p class="hint">Messages in this chat can be seen by the facilitator. Please keep personal details out of the chat.</p>
     <textarea id="chatInput" rows="3" placeholder="Type a message…"></textarea>
     <div class="modal-actions">
       <button class="btn ghost" onclick="closeModal()">Close</button>
@@ -1442,6 +1442,7 @@
     }
 
     function feedVisibleTo(item, viewer) {
+      if (item.status === 'awaiting_review' && viewer.role !== 'admin' && item.by !== viewer.name) return false;
       if (viewer.role === 'admin') return true;
       if (item.by === viewer.name) return true;
       const a = item.audience || { type: 'all' };
@@ -1484,6 +1485,7 @@
             ${f.type === 'job' ? '💼' : '📢'} ${esc(f.title)}
             ${isNew ? '<span class="tag-new">NEW</span>' : ''}
             ${isMine ? '<span class="tag-you">you</span>' : ''}
+            ${f.status === 'awaiting_review' ? '<span class="status awaiting_review">Awaiting review</span>' : ''}
           </h3>
           <p>${esc(f.body)}</p>
         </div>
@@ -1582,7 +1584,7 @@
       const r = requests.find(x => x.id === id);
       if (r) r.status = status;
       renderAlumni();
-      toast(status === 'accepted' ? 'Request accepted ✓ — contact revealed to student'
+      toast(status === 'accepted' ? 'Request accepted ✓'
         : 'Request declined', status === 'accepted' ? 'ok' : 'warn');
     }
 
@@ -1597,14 +1599,14 @@
       const me = getMentor();
       feed.push({
         id: Date.now(), type: 'job', title, body: body || '—',
-        by: me.name, role: 'alumni', audience: aud
+        by: me.name, role: 'alumni', audience: aud, status: 'awaiting_review'
       });
       document.getElementById('jobTitle').value = '';
       document.getElementById('jobBody').value = '';
       document.getElementById('jobAudience').value = 'students';
       updateAudienceField('job');
       reRenderActiveFeed();
-      toast(`Job posted as ${me.name} ✓ — visible to ${audienceLabel(aud).replace(/^[^\s]+\s/, '')}`);
+      toast('Job submitted ✓ — awaiting facilitator review');
     }
 
     /* ================= MONTHLY DIGEST ================= */
@@ -1695,6 +1697,7 @@
 
     function renderRequestReview() {
       const toReview = requests.filter(r => r.status === 'awaiting_review');
+      const approvedAlumni = alumni.filter(a => a.approved);
       document.getElementById('requestReview').innerHTML = toReview.length ? toReview.map(r => {
         const a = alumni.find(x => x.id === r.alumniId);
         const firstMsg = r.messages[0] ? r.messages[0].text : '';
@@ -1703,28 +1706,98 @@
         <div style="flex:1;min-width:200px">
           <h3>${esc(r.student)} → ${esc(a ? a.name : 'Unknown')}</h3>
           <p>${esc(firstMsg)}</p>
+          <div class="label" style="margin-top:8px">Share with</div>
+          <select id="share-${r.id}" style="margin-top:4px;margin-bottom:8px">
+            ${approvedAlumni.map(m => `<option value="${m.id}" ${m.id === r.alumniId ? 'selected' : ''}>${esc(m.name)} — ${esc(m.company)}</option>`).join('')}
+          </select>
+          <div class="label">Safeguarding check</div>
+          <div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:12px">
+            <label><input type="checkbox" id="chk-${r.id}-a" onchange="updateApprove(${r.id})"> No personal details</label>
+            <label><input type="checkbox" id="chk-${r.id}-b" onchange="updateApprove(${r.id})"> Within scope (career advice, CV review or skills guidance)</label>
+            <label><input type="checkbox" id="chk-${r.id}-c" onchange="updateApprove(${r.id})"> Suitable to share with a mentor</label>
+          </div>
         </div>
         <div class="actions">
-          <button class="btn small" onclick="reviewRequest(${r.id}, 'pending')">Approve</button>
+          <button class="btn small" id="approve-${r.id}" disabled onclick="reviewRequest(${r.id}, 'pending')">Approve</button>
           <button class="btn small ghost" onclick="reviewRequest(${r.id}, 'not_shared')">Do not share</button>
         </div>
       </div>`;
       }).join('') : '<p class="muted">No requests awaiting review.</p>';
     }
 
+    function updateApprove(id) {
+      const ok = document.getElementById(`chk-${id}-a`)?.checked &&
+                 document.getElementById(`chk-${id}-b`)?.checked &&
+                 document.getElementById(`chk-${id}-c`)?.checked;
+      const btn = document.getElementById(`approve-${id}`);
+      if (btn) btn.disabled = !ok;
+    }
+
     function reviewRequest(id, newStatus) {
       const r = requests.find(x => x.id === id);
-      if (r) r.status = newStatus;
+      if (r) {
+        if (newStatus === 'pending') {
+          const sel = document.getElementById(`share-${id}`);
+          if (sel) r.alumniId = Number(sel.value);
+        }
+        r.status = newStatus;
+      }
       renderAdmin();
       toast(newStatus === 'pending' ? 'Request approved ✓ — now visible to mentor' : 'Request not shared',
         newStatus === 'pending' ? 'ok' : 'warn');
     }
 
+    function renderConversations() {
+      const active = requests.filter(r => r.status === 'pending' || r.status === 'accepted');
+      const el = document.getElementById('conversationReview');
+      if (!el) return;
+      el.innerHTML = active.length ? active.map(r => {
+        const a = alumni.find(x => x.id === r.alumniId);
+        return `
+      <div class="card">
+        <h3>${esc(r.student)} → ${esc(a ? a.name : 'Unknown')}</h3>
+        ${r.messages.map(m => `<p style="margin:4px 0"><b>${esc(m.from === 'student' ? r.student : (a ? a.name : 'Mentor'))}:</b> ${esc(m.text)} <span class="muted">(${esc(m.time)})</span></p>`).join('')}
+      </div>`;
+      }).join('') : '<p class="muted">No conversations yet.</p>';
+    }
+
+    function renderPostReview() {
+      const pendingPosts = feed.filter(f => f.status === 'awaiting_review');
+      const el = document.getElementById('postReview');
+      if (!el) return;
+      el.innerHTML = pendingPosts.length ? pendingPosts.map(f => `
+      <div class="card row">
+        <div style="flex:1;min-width:200px">
+          <h3>${esc(f.title)} <span class="badge">by ${esc(f.by)}</span></h3>
+          <p>${esc(f.body)}</p>
+        </div>
+        <div class="actions">
+          <button class="btn small" onclick="reviewPost(${f.id}, 'approved')">Approve</button>
+          <button class="btn small ghost" onclick="reviewPost(${f.id}, 'removed')">Do not share</button>
+        </div>
+      </div>`).join('') : '<p class="muted">No posts awaiting review.</p>';
+    }
+
+    function reviewPost(id, action) {
+      if (action === 'removed') {
+        feed = feed.filter(f => f.id !== id);
+      } else {
+        const f = feed.find(x => x.id === id);
+        if (f) f.status = 'approved';
+      }
+      renderAdmin();
+      reRenderActiveFeed();
+      toast(action === 'approved' ? 'Post approved ✓' : 'Post not shared',
+        action === 'approved' ? 'ok' : 'warn');
+    }
+
     /* ================= ADMIN ================= */
     function renderAdmin() {
       renderRequestReview();
+      renderPostReview();
       renderResourceReview();
       renderFollowUpOutcomes();
+      renderConversations();
       renderDigestReview();
       const approved = alumni.filter(a => a.approved).length;
       const pending = alumni.filter(a => !a.approved);
